@@ -8,6 +8,11 @@
   "display": "standalone",
   "background_color": "#f6f5f1",
   "theme_color": "#8a1c2b",
+  "screenshots": [
+    { "src": "screen-phone-1.jpg", "sizes": "720x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "The route to your room" },
+    { "src": "screen-phone-2.jpg", "sizes": "720x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "Search a room" },
+    { "src": "screen-computer.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "The campus map on a computer" }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -1,0 +1,302 @@
+# =====================================================================
+#  Makes a real Android app (SAC-Map.apk) from your campus-map folder.
+#  Put this file in your GitHub repository as:  .github/workflows/build-app.yml
+#
+#  - Your map files are packed INSIDE the app. It does not open the website.
+#  - It builds when you save this file, and when you press "Run workflow"
+#    (GitHub > Actions > Build Android app). Run it again after you change your map.
+#
+#  Where to change things:
+#    App name ............ android:label="SAC Map"       (step 3)
+#    App colors .......... <color name="maroon">         (step 3)
+#    Website for sharing . SHARE_SITE                    (just below)
+# =====================================================================
+
+name: Build Android app
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/build-app.yml"]
+
+permissions:
+  contents: write          # needed to publish the finished app on your repository
+
+env:
+  SHARE_SITE: "https://group-9iy0.onrender.com/"     # "Share my location" links open here
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+
+      - name: "1. Check your map files"
+        run: |
+          missing=0
+          for f in index.html style.css campus-view.html data.js my-layout.js my-navigator.js layout.js plan.js graph.js artmap.js ar.js zone.js share.js app.js; do
+            if [ ! -f "campus-map/$f" ]; then echo "::error::Missing file: campus-map/$f (upload it, then run again)"; missing=1; fi
+          done
+          exit $missing
+
+      - name: "2. App project settings"
+        run: |
+          mkdir -p app-build/app/src/main && cd app-build
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "sac-map"
+          include ":app"
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins { id "com.android.application" version "8.7.3" apply false }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins { id "com.android.application" }
+          android {
+              namespace "ph.sac.navigator"
+              compileSdk 34
+              defaultConfig {
+                  applicationId "ph.sac.navigator"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+                  versionName "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies { implementation "androidx.webkit:webkit:1.11.0" }
+          EOF
+
+      - name: "3. App name, icon and code"
+        run: |
+          cd app-build/app/src/main
+          mkdir -p java/ph/sac/navigator res/values res/drawable res/drawable-anydpi-v26
+
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-feature android:name="android.hardware.camera" android:required="false" />
+              <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+              <application android:label="SAC Map" android:icon="@drawable/icon" android:theme="@style/AppTheme">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > res/values/styles.xml <<'EOF'
+          <resources>
+              <color name="maroon">#8a1c2b</color>
+              <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:statusBarColor">@color/maroon</item>
+                  <item name="android:windowBackground">@color/maroon</item>
+              </style>
+          </resources>
+          EOF
+
+          # the icon: the same compass arrow as your logo
+          cat > res/drawable/icon_front.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="48" android:viewportHeight="48">
+              <group android:translateX="8" android:translateY="8">
+                  <path android:strokeColor="#59FFFFFF" android:strokeWidth="1"
+                      android:pathData="M5.5,16a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0" />
+                  <path android:strokeColor="#FFD84D" android:strokeWidth="1.6" android:strokeLineCap="round"
+                      android:pathData="M16,3.5v3M16,25.5v3M3.5,16h3M25.5,16h3" />
+                  <path android:fillColor="#FFF7F2" android:pathData="M16,7.5L22.5,24L16,20L9.5,24Z" />
+              </group>
+          </vector>
+          EOF
+
+          cat > res/drawable/icon.xml <<'EOF'
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><shape><solid android:color="@color/maroon" /></shape></item>
+              <item android:drawable="@drawable/icon_front" />
+          </layer-list>
+          EOF
+
+          cat > res/drawable-anydpi-v26/icon.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/maroon" />
+              <foreground android:drawable="@drawable/icon_front" />
+          </adaptive-icon>
+          EOF
+
+          # the app itself: one full screen that shows your files, and asks for location / camera
+          cat > java/ph/sac/navigator/MainActivity.java <<'EOF'
+          package ph.sac.navigator;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.webkit.GeolocationPermissions;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.webkit.WebViewAssetLoader;
+
+          public class MainActivity extends Activity {
+              // a private address that means "the files inside this app" (no internet is used)
+              private static final String START_PAGE = "https://appassets.androidplatform.net/assets/index.html";
+              private static final int ASK_LOCATION = 1, ASK_CAMERA = 2;
+
+              private WebView screen;
+              private GeolocationPermissions.Callback waitingForLocation;
+              private String locationOrigin;
+              private PermissionRequest waitingForCamera;
+
+              @Override
+              protected void onCreate(Bundle saved) {
+                  super.onCreate(saved);
+                  screen = new WebView(this);
+                  setContentView(screen);
+
+                  WebSettings settings = screen.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setGeolocationEnabled(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+
+                  final WebViewAssetLoader files = new WebViewAssetLoader.Builder()
+                          .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                          .build();
+                  screen.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return files.shouldInterceptRequest(request.getUrl());
+                      }
+                  });
+
+                  screen.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                          if (hasLocation()) { callback.invoke(origin, true, false); return; }
+                          locationOrigin = origin;
+                          waitingForLocation = callback;
+                          requestPermissions(new String[] { Manifest.permission.ACCESS_FINE_LOCATION,
+                                  Manifest.permission.ACCESS_COARSE_LOCATION }, ASK_LOCATION);
+                      }
+
+                      @Override
+                      public void onPermissionRequest(PermissionRequest request) {      // the AR camera
+                          waitingForCamera = request;
+                          if (allowed(Manifest.permission.CAMERA)) answerCamera();
+                          else requestPermissions(new String[] { Manifest.permission.CAMERA }, ASK_CAMERA);
+                      }
+                  });
+
+                  screen.loadUrl(START_PAGE);
+              }
+
+              private boolean allowed(String permission) {
+                  return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+              }
+
+              private boolean hasLocation() {
+                  return allowed(Manifest.permission.ACCESS_FINE_LOCATION) || allowed(Manifest.permission.ACCESS_COARSE_LOCATION);
+              }
+
+              private void answerCamera() {
+                  if (waitingForCamera == null) return;
+                  if (allowed(Manifest.permission.CAMERA)) {
+                      waitingForCamera.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                  } else {
+                      waitingForCamera.deny();
+                  }
+                  waitingForCamera = null;
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+                  if (code == ASK_LOCATION && waitingForLocation != null) {
+                      waitingForLocation.invoke(locationOrigin, hasLocation(), false);
+                      waitingForLocation = null;
+                  }
+                  if (code == ASK_CAMERA) answerCamera();
+              }
+
+              @Override
+              protected void onPause() { super.onPause(); screen.onPause(); }
+
+              @Override
+              protected void onResume() { super.onResume(); screen.onResume(); }
+          }
+          EOF
+
+      - name: "4. Pack your campus map inside the app"
+        run: |
+          assets=app-build/app/src/main/assets
+          mkdir -p $assets && cp -r campus-map/. $assets/
+          cd $assets
+
+          # the 3D library, saved inside the app
+          three="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+          curl -fsSL --retry 3 "$three" -o three.min.js
+          sed -i "s#$three#three.min.js#g" campus-view.html
+          grep -q 'src="three.min.js"' campus-view.html
+
+          # the fonts, saved inside the app
+          fonts=$(grep -o 'https://fonts.googleapis.com/css2[^"'"'"')]*' style.css | head -1 || true)
+          if [ -n "$fonts" ]; then
+            curl -fsSL --retry 3 -A "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Safari/537.36" "$fonts" -o fonts.css
+            n=0
+            for url in $(grep -o 'https://fonts.gstatic.com/[^)]*' fonts.css | sort -u); do
+              n=$((n+1)); curl -fsSL --retry 3 "$url" -o "font$n.woff2"
+              sed -i "s#$url#font$n.woff2#g" fonts.css
+            done
+            sed -i "s#$fonts#fonts.css#g" style.css
+          fi
+
+          # "Share my location" must send your website link, because other phones cannot open files inside the app
+          sed -i "s#window.location.origin + window.location.pathname#\"$SHARE_SITE\"#" share.js
+          grep -qF "$SHARE_SITE" share.js
+
+          # it is already an app, so hide the "Install app" button
+          printf '\n#installButton, #installHelp { display: none !important; }\n' >> style.css
+
+      - name: "5. Build the app"
+        run: |
+          gradle -p app-build :app:assembleDebug --no-daemon
+          cp app-build/app/build/outputs/apk/debug/app-debug.apk SAC-Map.apk
+
+      - name: "6. Publish it, so you can download it"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-$GITHUB_RUN_NUMBER" SAC-Map.apk --latest \
+            --title "SAC Map app (build $GITHUB_RUN_NUMBER)" \
+            --notes "Download SAC-Map.apk on an Android phone and open it to install."
