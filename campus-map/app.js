@@ -758,12 +758,16 @@ function initOffline() {
   window.addEventListener("online", () => say(OFFLINE_READY));
 }
 
-// "Install app": puts an icon on the phone, and it opens full screen like an app.
+// "Install app": on Android it downloads your app (SAC-Map.apk).
+// On a computer it opens the browser's install window.
+const APP_DOWNLOAD = "https://github.com/EarlYosef/group/releases/latest/download/SAC-Map.apk";
+
 function initInstall() {
   const button = $("installButton"), help = $("installHelp");
   const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (installed) return;                       // already opened as an app: no button needed
-  let offer = null;                            // Android and computer Chrome / Edge give us an install window
+  let offer = null;                            // Chrome / Edge / Brave give us an install window
+  const say = (text) => { help.hidden = false; help.textContent = text; };
   button.hidden = false;
 
   window.addEventListener("beforeinstallprompt", (event) => {
@@ -774,6 +778,12 @@ function initInstall() {
   window.addEventListener("appinstalled", () => { button.hidden = true; help.hidden = true; });
 
   button.addEventListener("click", async () => {
+    if (/android/i.test(navigator.userAgent)) {            // Android phone: download the app
+      if (!navigator.onLine) { say("You need internet one time to download the app."); return; }
+      say("Downloading SAC-Map.apk. When it is done, tap \"Open\", then \"Install\". If your phone asks, allow \"Install unknown apps\".");
+      window.location.href = APP_DOWNLOAD;
+      return;
+    }
     if (offer) {
       offer.prompt();
       await offer.userChoice;
@@ -781,10 +791,9 @@ function initInstall() {
       return;
     }
     const isIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    help.hidden = false;
-    help.textContent = isIphone
+    say(isIphone
       ? "On iPhone: open this link in Safari, tap the Share button, then tap \"Add to Home Screen\"."
-      : "Open your browser menu (the three dots), then tap \"Install app\" or \"Add to Home screen\".";
+      : "Open your browser menu, then choose \"Install app\" or \"Add to Home screen\".");
   });
 }
 
