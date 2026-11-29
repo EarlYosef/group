@@ -1,7 +1,7 @@
 /* =====================================================================
-   plan.js  -  puts your 2D plan (a picture) on the real map
+   plan.js  -  puts your map on the real Earth (for GPS)
 
-   The picture counts in PIXELS (x to the right, y downward, from its
+   The map counts in MAP UNITS (x to the right, y downward, from its
    top-left corner). The map counts in latitude / longitude. This file
    converts between the two, using the PLAN numbers in data.js
    (where the picture sits, how big it is, how much it is turned).
@@ -42,18 +42,6 @@ function lngLatToPlan(lng, lat) {
   };
 }
 
-// The four corners of the picture on the map, in the order MapLibre wants:
-// top-left, top-right, bottom-right, bottom-left.
-function planCorners() {
-  return [
-    planToLngLat(0, 0),
-    planToLngLat(PLAN.width, 0),
-    planToLngLat(PLAN.width, PLAN.height),
-    planToLngLat(0, PLAN.height)
-  ];
-}
-
-
 /* ===== 2. MOVING THE PLAN ===== */
 
 // Slide the whole plan by some meters (east and north are positive).
@@ -73,5 +61,15 @@ function applyPlan() {
     NODES[id].lat = lat;
   }
 }
+
+// First start: put the map so your yellow circle (Main Gate) sits on the real gate.
+(function placePlanByGate() {
+  if (PLAN.lat || typeof REAL_GATE === "undefined") return;
+  PLAN.lat = REAL_GATE.lat;
+  PLAN.lng = REAL_GATE.lng;
+  const [lng, lat] = planToLngLat(REAL_GATE.x, REAL_GATE.y);
+  PLAN.lng -= lng - REAL_GATE.lng;
+  PLAN.lat -= lat - REAL_GATE.lat;
+})();
 
 applyPlan();

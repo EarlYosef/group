@@ -15,7 +15,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <title>SAC Campus Navigator 3D</title>
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -32,19 +31,13 @@
       <span id="menuLabel">Find a room</span>
     </button>
     <div class="top-right">
-      <!-- Layers button (like Google Maps): a small picture of the other look. Tap = switch. -->
-      <button id="lookToggle" class="look-btn" type="button" data-next="plan" aria-label="Switch to the plan map">
-        <span class="look-thumb" aria-hidden="true"></span>
-        <span id="lookLabel" class="look-label">Plan</span>
-      </button>
-      <!-- 3D / 2D button, right of it. Maroon while 3D is on. -->
+      <!-- 3D / 2D button. Maroon while 3D is on. -->
       <button id="viewToggle" class="view-btn" type="button" aria-pressed="false" aria-label="Switch between 3D and flat view">
         <svg class="icon view-3d" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.8l8 4.3v9.8l-8 4.3-8-4.3V7.1z"></path><path d="M12 2.8l8 4.3v9.8l-8 4.3-8-4.3V7.1z"></path><path d="M4.2 7.2L12 11.5l7.8-4.3M12 11.5v9.6"></path></svg>
         <svg class="icon view-2d" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="4" y="4" width="16" height="16" rx="3.5"></rect><rect x="4" y="4" width="16" height="16" rx="3.5"></rect><path d="M4 12h16M12 4v16"></path></svg>
         <span id="viewLabel" class="view-label">2D</span>
       </button>
     </div>
-  </div>
   </div>
 
   <!-- Round "my location" button, like Google Maps: tap to find yourself and follow your blue dot -->
@@ -173,32 +166,28 @@
       <details class="devtools">
         <summary>Testing tools</summary>
         <label class="check"><input type="checkbox" id="testMode"> Test mode (click map = my location)</label>
-        <label class="check"><input type="checkbox" id="coordMode"> Coordinate helper (click map = show plan x, y)</label>
+        <label class="check"><input type="checkbox" id="coordMode"> Coordinate helper (click map = show map x, y)</label>
+        <label class="check"><input type="checkbox" id="showNetwork"> Show walking points (circle numbers and paths)</label>
 
         <fieldset class="plan-tools">
-          <legend>Line up the plan</legend>
-          <p class="hint">Tick Show street map, then turn and resize the plan until the National Road on the plan covers the real road. Untick it when you are done, and copy the numbers below into <code>PLAN</code> in data.js.</p>
+          <legend>Line up the map</legend>
+          <p class="hint">These settings only change where GPS puts your blue dot. When the dot is right, copy the numbers below into <code>PLAN</code> in data.js.</p>
 
           <!-- Fix "the plan is far from me": use your phone's GPS to put the plan where you really are -->
-          <p class="hint"><strong>Plan far from you?</strong> Stand on campus, tap the round location button, then press the button below. Then tick the box and tap the spot on the plan where you are standing.</p>
-          <button id="planToMe" class="btn-outline" type="button">Bring the plan to my location</button>
-          <label class="check"><input type="checkbox" id="planPin"> I'm standing here: tap my spot on the plan</label>
+          <p class="hint"><strong>Map far from you?</strong> Stand on campus, tap the round location button, then press the button below. Then tick the box and tap the spot on the map where you are standing.</p>
+          <button id="planToMe" class="btn-outline" type="button">Bring the map to my location</button>
+          <label class="check"><input type="checkbox" id="planPin"> I'm standing here: tap my spot on the map</label>
           <button id="planReset" class="btn-outline" type="button">Undo: use the numbers from data.js</button>
-
-          <label class="check"><input type="checkbox" id="streetMap"> Show street map</label>
 
           <label class="slider">Rotation <output id="planRotationOut"></output>
             <input id="planRotation" type="range" min="-180" max="180" step="0.5">
           </label>
-          <label class="slider">Size (meters per pixel) <output id="planSizeOut"></output>
-            <input id="planSize" type="range" min="0.15" max="1" step="0.01">
-          </label>
-          <label class="slider">Plan opacity <output id="planOpacityOut"></output>
-            <input id="planOpacity" type="range" min="0.2" max="1" step="0.05">
+          <label class="slider">Size (meters per map unit) <output id="planSizeOut"></output>
+            <input id="planSize" type="range" min="0.15" max="1" step="0.001">
           </label>
 
-          <label class="check"><input type="checkbox" id="planMove"> Move plan (click map = new plan center)</label>
-          <div class="nudge" role="group" aria-label="Move the plan 2 meters">
+          <label class="check"><input type="checkbox" id="planMove"> Move map (click map = new map center)</label>
+          <div class="nudge" role="group" aria-label="Move the map 2 meters">
             <button class="chip" type="button" data-nudge="-2,0" aria-label="Move west">&larr;</button>
             <button class="chip" type="button" data-nudge="0,2" aria-label="Move north">&uarr;</button>
             <button class="chip" type="button" data-nudge="0,-2" aria-label="Move south">&darr;</button>
@@ -283,24 +272,20 @@
     </div>
   </div>
 
-  <!-- Order matters: map library, then our files from top to bottom.
-       plan-image.js  the campus ground pictures (color + white)      data.js   rooms, buildings, settings
-       plan.js        plan pixels <-> GPS          graph.js  BFS and DFS route finding
-       layout.js     rooms, entrances, walkways (made from your saved layout file)
-       campus3d.js   your 3D buildings + trees (Three.js)
-       map3d.js       the 3D map                   ar.js     AR camera guide
-       zone.js        "where am I" card   share.js   share my location            app.js    connects everything -->
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="plan-image.js"></script>
-  <script src="plan-image-clean.js"></script>
-  <script src="plan-image-flat.js"></script>
+  <!-- Order matters: our files from top to bottom.
+       data.js          settings                      my-layout.js     YOUR layout file (draws the map)
+       my-navigator.js  YOUR navigator data (rooms)   layout.js        turns them into places and paths
+       plan.js          map units <-> GPS             graph.js         BFS and DFS route finding
+       artmap.js        talks to your map (campus-view.html: 2D + 3D, Artwork style)
+       ar.js            AR camera guide               zone.js          "where am I" card
+       share.js         share my location             app.js           connects everything -->
   <script src="data.js"></script>
+  <script src="my-layout.js"></script>
+  <script src="my-navigator.js"></script>
   <script src="layout.js"></script>
   <script src="plan.js"></script>
   <script src="graph.js"></script>
-  <script src="campus3d.js"></script>
-  <script src="map3d.js"></script>
+  <script src="artmap.js"></script>
   <script src="ar.js"></script>
   <script src="zone.js"></script>
   <script src="share.js"></script>

@@ -346,7 +346,10 @@ function arAim() {
   const next = NODES[arPath[arIndex + 1]];
   if (next.floor !== from.floor) {
     const hasAfter = arPath[arIndex + 2] !== undefined;
-    return { kind: "stairs", index: hasAfter ? arIndex + 2 : arIndex + 1, floor: next.floor };
+    // Follow the stairs to the last floor they reach (floor 1 to 3 says "floor 3", not "floor 2")
+    let top = arIndex + 1;
+    while (arPath[top + 1] !== undefined && NODES[arPath[top + 1]].floor !== NODES[arPath[top]].floor) top++;
+    return { kind: "stairs", index: hasAfter ? arIndex + 2 : arIndex + 1, floor: NODES[arPath[top]].floor };
   }
   return { kind: "walk", index: arIndex + 1 };
 }

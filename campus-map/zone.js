@@ -201,7 +201,7 @@ function updateZone(lat, lng) {
   syncZoneTabs();
 
   // The little arrow points to the Main Gate (turned with the map, so it stays correct).
-  const turn = info.toGateBearing - (map.getBearing ? map.getBearing() : 0);
+  const turn = info.toGateBearing - viewBearing();
   zoneEl.zoneArrow.style.webkitTransform = zoneEl.zoneArrow.style.transform = "rotate(" + turn + "deg)";
 
   // A new zone (for example you just came inside): the card pops.

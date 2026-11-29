@@ -39,14 +39,11 @@ function buildPath(cameFrom, goal) {
 
 // BFS: explores level by level, so the first time it reaches the goal
 // it has used the fewest steps.
-// Rules for walking through a place on the way to somewhere else:
-//  - the Campus Exit is an end point (a route never goes through it);
-//  - a hallway point only counts when the start or the goal is in that same hallway zone (no cutting through another building).
+// Rule for walking through a place on the way to somewhere else:
+// the Campus Exit is an end point (a route never goes through it).
+// (Buildings are protected by the walking lines themselves: see layout.js.)
 function canPassThrough(place, start, goal) {
-  if (place === "EXIT") return goal === "EXIT";
-  const node = NODES[place];
-  if (node && node.hall) return [start, goal].some((id) => NODES[id] && NODES[id].zone === node.zone);
-  return true;
+  return place !== "EXIT" || goal === "EXIT";
 }
 
 function bfs(start, goal) {
@@ -169,13 +166,15 @@ function findNodeFromText(text) {
   }
 
   // No exact match: take the best partial one ("engineering" -> Engineering Dept., "clin" -> Clinic).
-  const ids = Object.keys(NODES).filter((id) => !NODES[id].hidden);
+  // The ids are sorted by number, so "D1" gives the first D1 room (D102), not D118.
+  const ids = Object.keys(NODES).filter((id) => !NODES[id].hidden)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const starts = ids.find((id) => id.indexOf(wanted) === 0 || normalize(NODES[id].name).indexOf(wanted) === 0);
   const contains = ids.find((id) => id.indexOf(wanted) !== -1 || normalize(NODES[id].name).indexOf(wanted) !== -1);
   return starts || contains || null;
 }
 
-// Position of a node the way MapLibre wants it: [lng, lat]  (longitude FIRST)
+// Position of a node as: [lng, lat]  (longitude FIRST)
 function toLngLat(id) {
   return [NODES[id].lng, NODES[id].lat];
 }

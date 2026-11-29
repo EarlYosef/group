@@ -1,6 +1,6 @@
 /* =====================================================================
    app.js  -  the page: buttons, search, GPS and showing the route
-   Uses graph.js (algorithms) and map3d.js (the 3D map).
+   Uses graph.js (algorithms) and artmap.js (your map).
 
    1. Page elements + state     5. Location (GPS)
    2. Small helpers             6. Routing
@@ -20,8 +20,6 @@ const menuLabel    = $("menuLabel");
 const viewToggle   = $("viewToggle");
 const viewLabel    = $("viewLabel");
 const floorPicker  = $("floorPicker");
-const lookToggle   = $("lookToggle");
-const lookLabel    = $("lookLabel");
 const searchForm   = $("searchForm");
 const roomInput    = $("roomInput");
 const startSelect  = $("startSelect");
@@ -41,12 +39,10 @@ const suggestBox   = $("suggest");       // the list of places that match what y
 // "Line up the plan" tools
 const planRotation = $("planRotation");
 const planSize     = $("planSize");
-const planOpacity  = $("planOpacity");
 const planMove     = $("planMove");
 const planToMe     = $("planToMe");      // button: put the plan on my GPS spot
 const planPin      = $("planPin");       // checkbox: next tap = "I am standing here"
 const planReset    = $("planReset");     // button: forget the saved plan numbers
-const streetMap    = $("streetMap");
 const planReadout  = $("planReadout");
 const nudgeButtons = document.querySelectorAll("[data-nudge]");
 
@@ -119,7 +115,6 @@ function applyTheme(dark) {
   const bar = document.querySelector('meta[name="theme-color"]');   // the phone's top bar color
   if (bar) bar.setAttribute("content", dark ? "#17110f" : "#f6f5f1");
 
-  if (mapReady) setMapTheme(dark);
 }
 
 
@@ -152,7 +147,7 @@ function cameraPadding() {
     const panelOpen = document.body.classList.contains("panel-open");
     return { top: 80, bottom: 60, right: 60, left: panelOpen ? Math.min(dock.getBoundingClientRect().right + 40, w * 0.5) : 60 };
   }
-  return { top: 90, bottom: 50, left: 30, right: 30 };
+  return { top: 110, bottom: 120, left: 55, right: 55 };    // room for the top buttons, AR guide and room names
 }
 
 
@@ -215,52 +210,22 @@ function toggleView() {
 }
 
 
-/* ===== MAP LOOK (the Color / Plan button) ===== */
-
-const LOOK_KEY = "sac-look";
-let lookChoice = "color";   // "color" = the design from the PDF | "plan" = the white 2D plan
-
-// Updates the button and the map. The button shows the look you will get when you tap it (like Google Maps).
-function applyLook() {
-  const next = lookChoice === "color" ? "plan" : "color";
-  lookLabel.textContent = next === "plan" ? "Plan" : "Color";
-  lookToggle.setAttribute("data-next", next);
-  lookToggle.setAttribute("aria-label", next === "plan" ? "Switch to the plan map" : "Switch to the color map");
-  if (mapReady) setMapLook(lookChoice);
-}
-
-function initLook() {
-  try {
-    if (localStorage.getItem(LOOK_KEY) === "plan") lookChoice = "plan";
-  } catch (err) { /* storage blocked: start with the colors */ }
-
-  lookToggle.addEventListener("click", () => {
-    lookChoice = lookChoice === "color" ? "plan" : "color";
-    try { localStorage.setItem(LOOK_KEY, lookChoice); } catch (err) { /* it just will not be remembered */ }
-    applyLook();
-  });
-  applyLook();
-}
-
-
 // Shows the current PLAN numbers, ready to copy into data.js.
 function updatePlanReadout() {
   $("planRotationOut").textContent = PLAN.rotation + "\u00b0";
   $("planSizeOut").textContent = PLAN.metersPerPixel.toFixed(2);
-  $("planOpacityOut").textContent = Math.round(PLAN.opacity * 100) + "%";
 
   planReadout.textContent =
     "lat: " + PLAN.lat.toFixed(6) + ",\n" +
     "lng: " + PLAN.lng.toFixed(6) + ",\n" +
     "metersPerPixel: " + PLAN.metersPerPixel.toFixed(2) + ",\n" +
-    "rotation: " + PLAN.rotation + ",\n" +
-    "opacity: " + PLAN.opacity;
+    "rotation: " + PLAN.rotation;
 }
 
 // The plan numbers you fixed on this phone are remembered here (only on this phone).
 // To make them permanent for everyone, copy the numbers in the readout into PLAN in data.js.
-const PLAN_STORAGE_KEY = "sac-plan-v2";
-const PLAN_SAVED_FIELDS = ["lat", "lng", "metersPerPixel", "rotation", "opacity"];
+const PLAN_STORAGE_KEY = "sac-plan-v3";
+const PLAN_SAVED_FIELDS = ["lat", "lng", "metersPerPixel", "rotation"];
 const PLAN_FROM_DATA_JS = {};                 // the numbers that data.js started with
 PLAN_SAVED_FIELDS.forEach((f) => { PLAN_FROM_DATA_JS[f] = PLAN[f]; });
 
@@ -297,20 +262,12 @@ function onPlanChanged() {
 function syncPlanSliders() {
   planRotation.value = PLAN.rotation;
   planSize.value = PLAN.metersPerPixel;
-  planOpacity.value = PLAN.opacity;
 }
 
 function bindPlanTools() {
-  streetMap.checked = SHOW_STREET_MAP;
-  if (OFFLINE_FIRST) {   // offline mode has no street map to show
-    streetMap.disabled = true;
-    streetMap.parentNode.title = "Set OFFLINE_FIRST = false in data.js to use the street map";
-  }
-  streetMap.addEventListener("change", () => { if (mapReady) setStreetMap(streetMap.checked); });
+  const showNetwork = $("showNetwork");
+  showNetwork.addEventListener("change", () => showWalkNetwork(showNetwork.checked));
 
-  syncPlanSliders();
-
-  // "Bring the plan to my location": the middle of the plan jumps to your GPS spot.
   planToMe.addEventListener("click", () => {
     if (!userPos) {
       setStatus("I don't know where you are yet. Tap the round location button first, then try again.");
@@ -334,7 +291,6 @@ function bindPlanTools() {
 
   planRotation.addEventListener("input", () => { PLAN.rotation = Number(planRotation.value); onPlanChanged(); });
   planSize.addEventListener("input",     () => { PLAN.metersPerPixel = Number(planSize.value); onPlanChanged(); });
-  planOpacity.addEventListener("input",  () => { PLAN.opacity = Number(planOpacity.value); onPlanChanged(); });
 
   // Arrow buttons: data-nudge="east,north" in meters.
   nudgeButtons.forEach((button) => {
@@ -401,7 +357,7 @@ function setUserPosition(lat, lng, meters, heading) {
   lastZone = zoneNow;
 
   // Only re-route if the nearest node changed (the user moved to a new spot).
-  if (destinationId && startSelect.value === "gps" && nearestNode(lat, lng).id !== lastStartId) {
+  if (destinationId && startSelect.value === "gps" && getStart().id !== lastStartId) {
     showRoute(false);
   }
 }
@@ -556,18 +512,22 @@ function buildStatsBox(path, stats) {
 }
 
 // Where does the route start? Returns { id, meters } or null if we don't know yet.
-// meters = how far the user is from that point (0 when picked from the dropdown).
+// meters = how far the user is from the nearest campus point (0 when picked from the dropdown).
+// Outside the campus, the route starts at the Main Gate.
 function getStart() {
   if (startSelect.value !== "gps") return { id: startSelect.value, meters: 0 };
   if (!userPos) return null;
-  return nearestNode(userPos.lat, userPos.lng);
+  const nearest = nearestNode(userPos.lat, userPos.lng);
+  const zone = classifyLocation(userPos.lat, userPos.lng).zone;
+  if (zone === "far" || zone === "approaching") return { id: GATE_NODE_ID, meters: nearest.meters };
+  return nearest;
 }
 
 // Main function: find the start, run the algorithm(s), draw.
 // fitMap = true moves the camera to the route (only do this when the user presses Go).
 function showRoute(fitMap) {
   if (!mapReady) {
-    setStatus("The 3D map is still loading. Try again in a moment.");
+    setStatus("The map is still loading. Try again in a moment.");
     return;
   }
 
@@ -602,9 +562,9 @@ function showRoute(fitMap) {
   showDestination(destinationId);
   setMenuLabel(`${NODES[destinationId].name} \u00b7 ${routes[0].path.length - 1} steps`);
 
-  let message = `Directions to ${NODES[destinationId].name} (from ${NODES[start.id].name}).`;
+  let message = `Directions to ${NODES[destinationId].name} (from ${NODES[start.id].hidden ? "your location" : NODES[start.id].name}).`;
   if (start.meters > FAR_FROM_CAMPUS_METERS) {
-    message += ` You are about ${formatDistance(start.meters)} from the nearest campus point, so directions start there. If you are really on campus, open Testing tools and use 'Bring the plan to my location'.`;
+    message += ` You are about ${formatDistance(start.meters)} from the campus, so directions start at the Main Gate. If you are really on campus, open Testing tools and use 'Bring the plan to my location'.`;
   }
   setStatus(message);
 
@@ -751,7 +711,7 @@ function handleMapClick(click) {
   if (coordMode.checked) {
     const spot = lngLatToPlan(click.lng, click.lat);   // where that is on the plan picture
     showPopup(click.lat, click.lng,
-      `x: ${Math.round(spot.x)}, y: ${Math.round(spot.y)}<br><small>plan pixels: copy into NODES</small>`);
+      `x: ${Math.round(spot.x)}, y: ${Math.round(spot.y)}<br><small>map units</small>`);
   } else if (click.nodeId) {
     const node = NODES[click.nodeId];
     showPopup(node.lat, node.lng, `<strong>${node.name}</strong><br>Floor ${node.floor}`);
@@ -779,7 +739,6 @@ function initOffline() {
 function start() {
   if (isTouchDevice()) document.body.classList.add("is-touch");   // shows the AR guide button
   initTheme();            // light or dark (before the map starts)
-  initLook();             // color or white map
   initAr(() => {          // the AR guide (ar.js). When it closes: show the route to the room on the big map.
     if (routePath) flyToRoute(routePath, cameraPadding());
   });
@@ -798,17 +757,17 @@ function start() {
   } catch (err) {
     // No WebGL: very old phone, or WebGL switched off.
     console.error(err);
-    setStatus("This phone or browser can't show the 3D map (it needs WebGL). Try a newer browser, or use the flat map version.");
+    setStatus("The map could not start. Try a newer browser.");
     return;
   }
 
-  setStatus("Loading the 3D map...");
+  setStatus("Loading the map...");
 
   onMapReady(() => {
     mapReady = true;
-    setStreetMap(streetMap.checked);   // in case the box was ticked while the map was loading
-    setMapTheme(document.body.classList.contains("dark"));   // dark mode chosen before the map was ready
-    setMapLook(lookChoice);                                // so was the map look
+    setTilt(is3D);                    // 2D or 3D, chosen before the map was ready
+    setFloor(activeFloor);
+    showWalkNetwork($("showNetwork").checked);
     onMapClick(handleMapClick);
     onMapDrag(() => setFollowing(false));   // dragging the map = stop following
     showGate();                        // open with a smooth swoop onto the Main Gate
@@ -896,15 +855,16 @@ function setupLiquid(container, options) {
     const height = item.offsetHeight, top = item.offsetTop, bottom = top + height;
     const selectedIndex = Array.prototype.indexOf.call(items, item);
     blob.style.height = height + "px";
-    window.clearTimeout(timer);
 
     if (!animate || lastTop === null) {
+      window.clearTimeout(timer);
       blob.classList.add("no-anim");
       move(top, bottom, height, false);
       blob.offsetHeight;                                  // apply now, before the animation comes back
       blob.classList.remove("no-anim");
     } else if (top !== lastTop) {
       // 1) stretch from the old spot to the new one, 2) let the tail catch up and settle
+      window.clearTimeout(timer);
       move(Math.min(top, lastTop), Math.max(bottom, lastBottom), height, true);
       timer = window.setTimeout(() => move(top, bottom, height, false), 120);
       if (!document.body.classList.contains("is-touch")) drop(item);   // the water-drop ring is skipped on phones (lighter)

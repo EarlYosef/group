@@ -13,7 +13,6 @@
 const SHARE_PARAM = "at";       // ?at=D112
 const SHARE_TIME_PARAM = "t";   // &t=1732540000000  (when it was shared)
 
-let sharedPin = null;           // the blue pin on the map (parent side)
 
 /* ===== 1. SENDING (the student) ===== */
 
@@ -80,10 +79,7 @@ function showSharedPlace() {
   const node = NODES[id];
   const time = Number(params.get(SHARE_TIME_PARAM));
 
-  const pin = document.createElement("div");
-  pin.className = "shared-pin";
-  sharedPin = new maplibregl.Marker({ element: pin }).setLngLat([node.lng, node.lat]).addTo(map);
-  map.easeTo({ center: [node.lng, node.lat], zoom: 19, duration: 1800 });
+  showSharedPin(id);
 
   const card = document.createElement("div");
   card.className = "shared-card";
@@ -102,7 +98,7 @@ function showSharedPlace() {
   });
   card.querySelector(".shared-close").addEventListener("click", () => {
     card.remove();
-    sharedPin.remove();
+    showSharedPin(null);
   });
 }
 
