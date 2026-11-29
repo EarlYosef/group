@@ -758,42 +758,26 @@ function initOffline() {
   window.addEventListener("online", () => say(OFFLINE_READY));
 }
 
-// "Install app": on Android it downloads your app (SAC-Map.apk).
-// On a computer it opens the browser's install window.
+// "Install app": downloads your app (SAC-Map.apk) that GitHub built.
 const APP_DOWNLOAD = "https://github.com/EarlYosef/group/releases/latest/download/SAC-Map.apk";
 
 function initInstall() {
   const button = $("installButton"), help = $("installHelp");
   const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (installed) return;                       // already opened as an app: no button needed
-  let offer = null;                            // Chrome / Edge / Brave give us an install window
   const say = (text) => { help.hidden = false; help.textContent = text; };
   button.hidden = false;
 
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    offer = event;
-    help.hidden = true;
-  });
-  window.addEventListener("appinstalled", () => { button.hidden = true; help.hidden = true; });
-
-  button.addEventListener("click", async () => {
-    if (/android/i.test(navigator.userAgent)) {            // Android phone: download the app
-      if (!navigator.onLine) { say("You need internet one time to download the app."); return; }
-      say("Downloading SAC-Map.apk. When it is done, tap \"Open\", then \"Install\". If your phone asks, allow \"Install unknown apps\".");
-      window.location.href = APP_DOWNLOAD;
+  button.addEventListener("click", () => {
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {   // an iPhone cannot open APK files
+      say("On iPhone: open this link in Safari, tap the Share button, then tap \"Add to Home Screen\".");
       return;
     }
-    if (offer) {
-      offer.prompt();
-      await offer.userChoice;
-      offer = null;                            // the window can be used only one time
-      return;
-    }
-    const isIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    say(isIphone
-      ? "On iPhone: open this link in Safari, tap the Share button, then tap \"Add to Home Screen\"."
-      : "Open your browser menu, then choose \"Install app\" or \"Add to Home screen\".");
+    if (!navigator.onLine) { say("You need internet one time to download the app."); return; }
+    window.location.href = APP_DOWNLOAD;       // starts the download, the map stays open
+    say(/android/i.test(navigator.userAgent)
+      ? "Downloading SAC-Map.apk. When it is done, tap \"Open\", then \"Install\". If your phone asks, allow \"Install unknown apps\"."
+      : "Downloading SAC-Map.apk. This app is for Android phones: send the file to your phone, open it there, then tap \"Install\".");
   });
 }
 
