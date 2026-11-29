@@ -96,6 +96,7 @@ function showDestination(id) {
 
 function setFloor(floor) { send("floor", { floor: floor }); }       // null = all floors
 function setTilt(is3D) { send("mode", { is3D: is3D }); }
+function setMapLook(plain, night) { send("look", { plain: plain, night: night }); }
 function showWalkNetwork(on) {
   send("network", on ? {
     points: Object.values(NODES).filter((n) => n.circle).map((n) => ({ x: n.x, y: n.y, number: n.circle })),

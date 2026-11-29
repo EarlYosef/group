@@ -242,7 +242,7 @@ function ep(cx,cy,rx,ry){var a=[];for(var k=0;k<72;k++){var t=k/72*6.2832;a.push
 function crt(x,y,w,h){lnl([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],0xffffff,.32,1);lnl([[x+w/2,y],[x+w/2,y+h]],0xffffff,.32)}
 // ground
 var big=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),M(0xffffff));big.material.map=ctex(256,256,function(g,w,h){speck(g,w,h,"#c9bf9a",["#b9ad86","#d7cda9","#c0b58f","#a9bd7d"],800,3)},48);var bigMap=big.material.map,bigG=ctex(256,256,function(g,w,h){g.fillStyle="#74b956";g.fillRect(0,0,w,h)},24);big.rotation.x=-Math.PI/2;big.position.y=-.3;big.receiveShadow=true;scene.add(big);
-flat(poly([[28,490],[60,300],[95,140],[118,10],[290,3],[360,15],[490,42],[560,92],[610,150],[680,160],[660,215],[600,300],[590,425],[520,442],[330,450],[315,480]]),0xffffff,0,gTex);
+var siteM=flat(poly([[28,490],[60,300],[95,140],[118,10],[290,3],[360,15],[490,42],[560,92],[610,150],[680,160],[660,215],[600,300],[590,425],[520,442],[330,450],[315,480]]),0xffffff,0,gTex);
 function box(x,y,w,h,H,col,py){var m=new THREE.Mesh(new THREE.BoxGeometry(w,H,h),M(col));m.position.set(x+w/2-CX,(py||0)+H/2,y+h/2-CZ);m.receiveShadow=true;scene.add(m);return m}
 var rd=box(20,488,520,16,.4,0xffffff);rd.material.map=ctex(128,128,function(g,w,h){speck(g,w,h,"#55585e",["#4a4d52","#64676d","#5b5e64"],700,2)},10,1);
 var rdMap=rd.material.map,rdM=rd;box(20,484,520,4,.7,0xece6d6);box(20,504,520,3,.7,0xece6d6);
@@ -585,7 +585,6 @@ if(1){var t=se("text",{x:cx,y:cy+2,"text-anchor":"middle","font-size":w<45?4:5,f
 drawRoute2();drawCirc2();drawLoc2();T2(LB("play"),465,166,10,600);T2(LB("playsub"),465,178,5.5);T2(LB("pool"),491,352,4.5);T2(LB("court"),399,76,4.5);T2(LB("title"),440,466,8,600);
 Object.keys(store).forEach(function(n){renderRooms(n)});ART=ARTs;ap2();hl2(chosen)}
 ["tLb","tTr"].forEach(function(id){document.getElementById(id).addEventListener("change",ap2)});
-dark.addEventListener?dark.addEventListener("change",draw2d):0;
 draw2d();
 var p2={};function zm(f){var cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=Math.max(70,Math.min(1500,vb.w*f));vb.h=vb.w*525/708;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;setvb()}
 plan.addEventListener("pointerdown",function(e){p2[e.pointerId]={x:e.clientX,y:e.clientY};m2=0;if(Object.keys(p2).length==1&&buildOn&&(btool!="none"||(rsel!=null&&hdlAt(gpt(e)))))startB(e);else if(Object.keys(p2).length==1&&editOn&&tool!="sel")startDraw(e);else if(drawing)endDraw(e,true);else if(bdrag)endB(e,true)});
@@ -1074,8 +1073,8 @@ hintEl.style.display="block";
 /* =====================================================================
    NAVIGATOR HOOK  (added for the SAC Campus Navigator)
    Everything above is your 3D page. This part only lets the app talk to it:
-   load your layout, show the Artwork style, draw the BFS / DFS route,
-   the destination, the blue dot and the gate circle.
+   load your layout, show the Color or Plan map by day or night, draw the
+   BFS / DFS route, the destination, the blue dot and the gate circle.
    The app sends commands (artmap.js); the answers go back with tell().
    ===================================================================== */
 var pickByApp = pick;
@@ -1283,9 +1282,145 @@ function drawRoom2() {
   se("animate", { attributeName: "fill-opacity", values: ".8;.35;.8", dur: "1.6s", repeatCount: "indefinite" }, room);
 }
 
+// ---------- Color or Plan map, day or night ----------
+var DAY_GROUND = "#cfdcc3";                  // Color map by day: the ground around the campus
+var DAY_LIGHTEN = 0.2;                       // Color map by day: how much lighter the grass is (0 = as drawn)
+var NIGHT_SHADE = 0.5;                       // Color map by night: how dark it gets (0 = no change)
+var NIGHT_LAMPS = true;                      // Color map by night: warm lamps along the outside walkways
+var BIG_LAWN = 200000;                       // Plan map: lawns bigger than this (in map units) are not painted green
+var night = false;
+dark = { get matches() { return night; } };  // your 2D drawing asks "is it dark?": the app answers
+
+function paintDayOrNight() {
+  var everywhere = { x: -3000, y: -3000, width: 7000, height: 7000 };   // also covers tall and wide screens
+  for (var side in everywhere) plan.firstChild.setAttribute(side, everywhere[side]);   // the ground behind the campus
+  if (!ART) { plainGround(); return; }       // the Plan map has its own light and night colors
+  if (!night) {
+    plan.firstChild.setAttribute("fill", DAY_GROUND);
+    var grass = plan.querySelector("#grassP");
+    if (grass) se("rect", { width: 130, height: 130, fill: "#f4ffd9", opacity: DAY_LIGHTEN }, grass);
+    return;
+  }
+  se("rect", Object.assign({ fill: "#050d33", opacity: NIGHT_SHADE, "pointer-events": "none" }, everywhere));
+  if (!NIGHT_LAMPS) return;
+  var lamp = se("radialGradient", { id: "lampG" }, se("defs", {}));
+  se("stop", { offset: "0", "stop-color": "#ffe9a8", "stop-opacity": .65 }, lamp);
+  se("stop", { offset: "1", "stop-color": "#ffb347", "stop-opacity": 0 }, lamp);
+  circles.forEach(function (c) {             // your orange circles are the outside walkways
+    if (c.c === "#e8590c" || c.c === "#ff6700") se("circle", { cx: c.x, cy: c.y, r: 8, fill: "url(#lampG)", "pointer-events": "none" });
+  });
+}
+
+// Plan map: the big lawn gets the plain paper color, like your old plan. Small lawns stay green.
+function plainGround() {
+  var paper = plan.firstChild.getAttribute("fill");
+  plan.querySelectorAll("rect").forEach(function (r) {
+    if (r.getAttribute("width") * r.getAttribute("height") > BIG_LAWN) r.setAttribute("fill", paper);
+  });
+}
+
+// ---------- the Plan map in 3D: plain colors, the same as your 2D Plan ----------
+var PLAIN_TREES = false;                     // true = also show the trees on the 3D Plan view
+var PLAIN_3D = {                             // the other colors come from your 2D Plan (C2)
+  day:   { wall: "#c3cad5", path: "#e6dfcb" },
+  night: { wall: "#363b44", path: "#6f6b5e" }
+};
+var painted = [];                            // remembers the old colors, so the Color map can come back
+
+function paint3(mesh, color) {               // one plain color, no picture on it
+  [].concat(mesh.material).forEach(function (m) {
+    painted.push({ material: m, color: m.color.getHex(), map: m.map });
+    m.color.set(color); m.map = null; m.needsUpdate = true;
+  });
+}
+
+function paintPlain3D() {
+  var C = C2, more = night ? PLAIN_3D.night : PLAIN_3D.day;
+  scene.background.set(C.bg);
+  if (scene.fog) scene.fog.color.set(C.bg);
+
+  // the ground and everything lying on it
+  scene.children.forEach(function (o) {
+    if (!o.isMesh || !o.material.isMeshStandardMaterial) return;
+    var green = o.material.map === gTex || o.material.color.getHex() === 0x2f8a3a;   // lawns and hedges
+    paint3(o, green ? C.gr : C.bg);
+  });
+  paint3(siteM, C.bg);                       // the big campus ground
+  paint3(fieldM, C.gr);                      // playground
+  paint3(trackM, C.tk);                      // running track
+  paint3(court1, C.ct); paint3(court2, C.ct);
+  paint3(pw, C.pl); paint3(fo, C.pl);        // pool and fountain
+  paint3(rdM, C.rd);                         // national road
+  Object.keys(opM).forEach(function (key) { opM[key].forEach(function (m) { paint3(m, more.path); }); });
+
+  // your grass and land
+  if (landG) land.forEach(function (area, i) {            // landG.children are in the same order as land
+    var color = area.w * area.h > BIG_LAWN ? C.bg : area.k === "water" ? C.pl : /grass|lush/.test(area.k) ? C.gr : more.path;
+    paint3(landG.children[i], color);
+  });
+
+  // your roads and paths: the asphalt stays dark gray, like in 2D
+  roads.forEach(function (road) {
+    if (road.k === "fence" || !rdG[road.id]) return;
+    rdG[road.id].children.forEach(function (m) {
+      if (road.k === "path" || m.material.color.getHex() === 0xece6d6) paint3(m, more.path);   // 0xece6d6 = sidewalk
+    });
+  });
+
+  // buildings: plain walls, plain roof, thin dark edges
+  meshes.forEach(function (building) {
+    building.userData.colorBase = building.userData.base;
+    building.userData.base = more.wall;      // the color to return to after a building is highlighted
+    paint3(building, more.wall);
+    building.traverse(function (part) {
+      if (part === building) return;
+      if (part.isLineSegments) paint3(part, C.bs);
+      else if (part.isMesh) paint3(part, C.bd);
+    });
+  });
+  if (chosen) hi(chosen, true);              // keep your building highlighted
+  if (trees) trees.visible = PLAIN_TREES;
+}
+
+function unpaintPlain3D() {
+  painted.reverse().forEach(function (p) { p.material.color.setHex(p.color); p.material.map = p.map; p.material.needsUpdate = true; });
+  painted = [];
+  meshes.forEach(function (building) {
+    if (building.userData.colorBase !== undefined) building.userData.base = building.userData.colorBase;
+    delete building.userData.colorBase;
+  });
+  if (trees) trees.visible = $("tTr").checked;
+}
+
+// ---------- light ----------
+function light3D() {
+  setTime(night && ART ? 20 : 12);           // your "Time of day" slider
+  sun.castShadow = ART;                      // no shadows on the Plan view
+  hemi.groundColor.set(0xc4d2a4);
+  if (!ART) {                                // Plan: even white light, so the colors look like 2D
+    hemi.color.set(0xffffff); hemi.groundColor.set(0xbbbbbb); sun.color.set(0xffffff);
+    hemi.intensity = .65; amb.intensity = .1; sun.intensity = .3;
+    return;
+  }
+  if (night) { hemi.color.set(0x93a8e0); hemi.intensity = .42; amb.intensity = .22; return; }
+  hemi.color.set(0xeaf5ff); setLight(.75);
+  scene.background.set(0xcfe6f4);        // a light day sky
+  if (scene.fog) scene.fog.color.copy(scene.background);
+}
+
+// plain = true: the Plan map, in 2D and 3D. false: your "Artwork style".
+function setLook(look) {
+  night = look.night;
+  unpaintPlain3D();                          // give back the old colors first
+  if (ART === look.plain) setStyle(!look.plain);     // rebuilds the map, only when the style changes
+  light3D();
+  showFloor();                               // also redraws the 2D map, which picks the C2 colors
+  if (!ART) paintPlain3D();
+}
+
 var drawPlan = draw2d, drawRoute = drawRoute2;
 drawRoute2 = function () {};                 // drawn after the rooms, so the line stays on top
-draw2d = function () { drawPlan(); drawRoom2(); drawRoute(); drawMarks2(); };
+draw2d = function () { drawPlan(); paintDayOrNight(); drawRoom2(); drawRoute(); drawMarks2(); };
 
 // ---------- camera ----------
 // Show these points. pad = the screen space (px) covered by the panels.
@@ -1311,6 +1446,7 @@ var WHOLE = [{ x: 20, y: -10 }, { x: 680, y: 500 }];
 
 // ---------- commands from the app ----------
 var COMMANDS = {
+  look: setLook,
   mode: function (d) { setMode(d.is3D); draw2d(); size(); tell("turn", screenTurn()); },
   floor: function (d) { floorWanted = d.floor; showFloor(); },
   trip: function (d) { trip = d; drawRoute3(); draw2d(); },

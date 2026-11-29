@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="dark">   <!-- "dark" = your dark glass panel and buttons. The moon / sun button changes the map only. -->
 
   <!-- The 3D map fills the whole screen. Everything else floats on top as frosted glass. -->
   <div id="map" aria-label="3D campus map"></div>
@@ -31,6 +31,11 @@
       <span id="menuLabel">Find a room</span>
     </button>
     <div class="top-right">
+      <!-- Layers button (like Google Maps): a small picture of the other map look. Tap = switch. -->
+      <button id="lookToggle" class="look-btn" type="button" data-next="plan" aria-label="Switch to the plan map">
+        <span class="look-thumb" aria-hidden="true"></span>
+        <span id="lookLabel" class="look-label">Plan</span>
+      </button>
       <!-- 3D / 2D button. Maroon while 3D is on. -->
       <button id="viewToggle" class="view-btn" type="button" aria-pressed="false" aria-label="Switch between 3D and flat view">
         <svg class="icon view-3d" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.8l8 4.3v9.8l-8 4.3-8-4.3V7.1z"></path><path d="M12 2.8l8 4.3v9.8l-8 4.3-8-4.3V7.1z"></path><path d="M4.2 7.2L12 11.5l7.8-4.3M12 11.5v9.6"></path></svg>
@@ -160,6 +165,10 @@
         <p class="section-title">Directions</p>
         <div id="results"><p class="empty">Your route will show here.</p></div>
       </section>
+
+      <!-- Install the website like an app (app.js). Hidden when it is already installed. -->
+      <button id="installButton" class="btn-outline" type="button" hidden>Install app</button>
+      <p id="installHelp" class="hint" hidden></p>
 
       <p id="offlineNote" class="hint" hidden></p>
 

@@ -26,6 +26,7 @@ const startSelect  = $("startSelect");
 const algoSelect   = $("algoSelect");
 const locateButton = $("locateButton");
 const themeToggle  = $("themeToggle");   // dark mode switch in the side panel
+const lookToggle   = $("lookToggle");    // Color / Plan map
 const myLocation   = $("myLocation");    // round Google-style location button
 const testMode     = $("testMode");
 const coordMode    = $("coordMode");
@@ -86,35 +87,52 @@ function isPhone() {
   return window.innerWidth < PHONE_WIDTH;
 }
 
-/* ===== DARK MODE ===== */
+/* ===== NIGHT / LIGHT AND COLOR / PLAN: they change the MAP only ===== */
+// The panel and the buttons always keep the same look.
 
-const THEME_KEY = "sac-theme";          // remembered on this phone: "dark" or "light"
+const THEME_KEY = "sac-theme";   // remembered on this phone: "dark" (night map) or "light"
+const LOOK_KEY = "sac-look";     // remembered on this phone: "color" or "plan"
+let nightMap = false;
+let plainMap = false;            // true = the plain "Plan" map
 
-// Dark mode: the choice you made before, else what the phone itself uses.
+// The choices you made before. First visit: night if the phone is in dark mode, and the color map.
 function initTheme() {
-  let dark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  nightMap = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    if (saved) dark = saved === "dark";
+    if (saved) nightMap = saved === "dark";
+    plainMap = localStorage.getItem(LOOK_KEY) === "plan";
   } catch (err) { /* storage blocked: just use the phone's setting */ }
 
-  applyTheme(dark);
+  applyMapLook();
 
-  themeToggle.addEventListener("click", () => {
-    const nextDark = !document.body.classList.contains("dark");
-    applyTheme(nextDark);
-    try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (err) { /* it just will not be remembered */ }
+  themeToggle.addEventListener("click", () => {          // moon / sun
+    nightMap = !nightMap;
+    remember(THEME_KEY, nightMap ? "dark" : "light");
+    applyMapLook();
+  });
+  lookToggle.addEventListener("click", () => {           // Plan / Color
+    plainMap = !plainMap;
+    remember(LOOK_KEY, plainMap ? "plan" : "color");
+    applyMapLook();
   });
 }
 
-function applyTheme(dark) {
-  document.body.classList.toggle("dark", dark);
-  themeToggle.setAttribute("aria-pressed", String(dark));
-  themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch (err) { /* it just will not be remembered */ }
+}
 
-  const bar = document.querySelector('meta[name="theme-color"]');   // the phone's top bar color
-  if (bar) bar.setAttribute("content", dark ? "#17110f" : "#f6f5f1");
+function applyMapLook() {
+  document.body.classList.toggle("night", nightMap);     // only swaps the moon / sun picture
+  themeToggle.setAttribute("aria-pressed", String(nightMap));
+  themeToggle.setAttribute("aria-label", nightMap ? "Switch to the light map" : "Switch to the night map");
 
+  // Like Google Maps, the layers button shows the look you get when you tap it.
+  lookToggle.dataset.next = plainMap ? "color" : "plan";
+  $("lookLabel").textContent = plainMap ? "Color" : "Plan";
+  lookToggle.setAttribute("aria-label", plainMap ? "Switch to the color map" : "Switch to the plan map");
+
+  if (mapReady) setMapLook(plainMap, nightMap);
 }
 
 
@@ -722,18 +740,52 @@ function handleMapClick(click) {
 /* ===== 8. START ===== */
 
 // Offline mode: sw.js (the service worker) saves the app files on the phone.
-// After the first visit with internet, the link opens even with no signal.
+// After the first visit with internet, the app opens even with no signal or no load.
+const OFFLINE_READY = "Offline ready: this app is saved on your phone.";
+
 function initOffline() {
   const note = $("offlineNote");
+  const say = (text) => { note.hidden = false; note.textContent = text; };
   if (!("serviceWorker" in navigator) || window.isSecureContext === false) return;   // needs HTTPS
 
-  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
-    note.hidden = false;
-    note.textContent = "Offline ready: this app is saved on your phone.";
-  }).catch((error) => console.warn("Offline mode not started:", error));
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready)
+    .then(() => say(OFFLINE_READY))
+    .catch((error) => console.warn("Offline mode not started:", error));
 
-  window.addEventListener("offline", () => { note.hidden = false; note.textContent = "You are offline. The map and directions still work."; });
-  window.addEventListener("online",  () => { note.textContent = "Offline ready: this app is saved on your phone."; });
+  window.addEventListener("offline", () => {
+    if (navigator.serviceWorker.controller) say("You are offline. The map and directions still work.");
+  });
+  window.addEventListener("online", () => say(OFFLINE_READY));
+}
+
+// "Install app": puts an icon on the phone, and it opens full screen like an app.
+function initInstall() {
+  const button = $("installButton"), help = $("installHelp");
+  const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (installed) return;                       // already opened as an app: no button needed
+  let offer = null;                            // Android and computer Chrome / Edge give us an install window
+  button.hidden = false;
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    offer = event;
+    help.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { button.hidden = true; help.hidden = true; });
+
+  button.addEventListener("click", async () => {
+    if (offer) {
+      offer.prompt();
+      await offer.userChoice;
+      offer = null;                            // the window can be used only one time
+      return;
+    }
+    const isIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    help.hidden = false;
+    help.textContent = isIphone
+      ? "On iPhone: open this link in Safari, tap the Share button, then tap \"Add to Home Screen\"."
+      : "Open your browser menu (the three dots), then tap \"Install app\" or \"Add to Home screen\".";
+  });
 }
 
 function start() {
@@ -745,6 +797,7 @@ function start() {
   initZone();             // the "where am I" card (zone.js)
   initShare();            // "Share my location" and shared links (share.js)
   initOffline();          // saves the app on the phone so it opens without internet
+  initInstall();          // the "Install app" button
   loadSavedPlan();        // numbers you fixed earlier on this phone (before the map starts)
   setPanel(!isPhone());   // computer: panel open. phone: closed until you tap the button.
   fillStartSelect();
@@ -765,6 +818,7 @@ function start() {
 
   onMapReady(() => {
     mapReady = true;
+    setMapLook(plainMap, nightMap);   // Color or Plan, light or night
     setTilt(is3D);                    // 2D or 3D, chosen before the map was ready
     setFloor(activeFloor);
     showWalkNetwork($("showNetwork").checked);
