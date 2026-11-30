@@ -59,12 +59,9 @@
     </span>
   </button>
 
-  <!-- The liquid tabs: when you swipe the card away, a small tab stays on that edge. Tap it (or swipe it back) to bring the card back. -->
-  <button id="zoneTabLeft" class="zone-tab" data-side="left" type="button" hidden aria-label="Show the location card">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg><i class="zone-tab-dot"></i>
-  </button>
-  <button id="zoneTabRight" class="zone-tab" data-side="right" type="button" hidden aria-label="Show the location card">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg><i class="zone-tab-dot"></i>
+  <!-- Shows when the card is hidden. Swipe it down (or tap it) to bring the card back. -->
+  <button id="zoneHandle" class="zone-handle" type="button" hidden aria-label="Show the location card">
+    <i class="zone-handle-dot"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg>
   </button>
 
   <!-- "AR guide" button (phones and tablets only): opens the camera view (ar.js) -->

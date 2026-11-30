@@ -135,11 +135,50 @@ function skipDetours(path) {
   return shorter;
 }
 
+// Can you walk from start to goal without passing the place "closed"?
+function reachesWithout(start, goal, closed) {
+  const seen = new Set([start, closed]);
+  const queue = [start];
+  while (queue.length > 0) {
+    for (const next of graph[queue.shift()]) {
+      if (next === goal) return true;
+      if (!seen.has(next)) { seen.add(next); queue.push(next); }
+    }
+  }
+  return false;
+}
+
+// Does DFS use the side door for this trip? (DFS_SIDE_DOOR in layout.js)
+// Gives the two circles of the door, or null: other rooms, or you are already inside the building.
+function sideDoor(start, goal) {
+  const door = DFS_SIDE_DOOR;
+  const outside = circleByNumber(door.outside), inside = circleByNumber(door.inside), front = circleByNumber(door.front);
+  if (!door.rooms.includes(goal) || !outside || !inside || !front) return null;
+  if (reachesWithout(start, goal, front.id)) return null;
+  return { outside: outside.id, inside: inside.id, isBeside: door.besideDoor.includes(goal) };
+}
+
+// DFS. With a side door it searches in two parts: start -> door, then door -> room.
 function findWithDfs(start, goal) {
-  const visited = new Set();
-  const path = skipDetours(dfs(start, goal, visited));
-  lastSearchVisited = visited.size;
-  return path;
+  const allVisited = new Set();
+  function search(from, to) {
+    const visited = new Set();
+    const path = dfs(from, to, visited);
+    visited.forEach((id) => allVisited.add(id));
+    return skipDetours(path);
+  }
+
+  const door = sideDoor(start, goal);
+  let path;
+  if (door) {
+    const toDoor = search(start, door.outside);
+    const toRoom = door.isBeside ? [door.inside, goal] : search(door.inside, goal);
+    path = toDoor && toRoom ? toDoor.concat(toRoom) : null;       // concat = walk through the door
+  } else {
+    path = search(start, goal);
+  }
+  lastSearchVisited = allVisited.size;
+  return path;                                                    // null = no route exists
 }
 
 const ALGORITHMS = {

@@ -2593,7 +2593,7 @@ body.is-touch .look-btn, body.is-touch .view-btn[aria-pressed] { background-colo
 :root {
   --rim: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
-.look-btn, .view-btn, .locate-fab, .zone-card, .zone-tab, #menuButton, .glass-btn:not(.ar-start) {
+.look-btn, .view-btn, .locate-fab, .zone-card, .zone-handle, #menuButton, .glass-btn:not(.ar-start) {
   background-color: rgba(26, 26, 30, 0.74);
   background-image: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 50%, transparent);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -2601,7 +2601,7 @@ body.is-touch .look-btn, body.is-touch .view-btn[aria-pressed] { background-colo
   color: #f4f5f7;
 }
 body.is-touch .look-btn, body.is-touch .view-btn, body.is-touch .locate-fab, body.is-touch .zone-card,
-body.is-touch .zone-tab, body.is-touch #menuButton, body.is-touch .glass-btn:not(.ar-start) { background-color: rgba(30, 30, 34, 0.95); }
+body.is-touch .zone-handle, body.is-touch #menuButton, body.is-touch .glass-btn:not(.ar-start) { background-color: rgba(30, 30, 34, 0.95); }
 .zone-card .zone-title { color: #f4f5f7; }
 .zone-card .zone-sub { color: rgba(244, 245, 247, 0.7); }
 
@@ -2619,41 +2619,39 @@ body.is-touch .zone-tab, body.is-touch #menuButton, body.is-touch .glass-btn:not
 
 /* Logo: maroon and gold (your icon) */
 
-/* ---- The location card slides away (swipe it); a liquid tab stays on the edge ---- */
+/* ---- The location card: swipe up to hide it, swipe down on the handle to show it ---- */
 .zone-card {
   touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
-  translate: 0 0; transition: translate 0.55s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.3s ease;
+  translate: 0 0; transition: translate 0.45s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.3s ease, visibility 0s;
 }
 .zone-card.is-dragging { transition: none; cursor: grabbing; }
-.zone-card.is-tucked-right { translate: calc(100% + 40px) 0; pointer-events: none; }
-.zone-card.is-tucked-left  { translate: calc(-100% - 40px) 0; pointer-events: none; }
-
-.zone-tab {
-  position: absolute; z-index: 3; top: 18px; width: 28px; height: 64px; padding: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
-  cursor: pointer; --zone: #7d625a;
+.zone-card.is-hidden {
+  translate: 0 -300px; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: translate 0.45s ease-in, opacity 0.35s ease-in, visibility 0s linear 0.45s;
 }
-.zone-tab[hidden] { display: none; }
-.zone-tab[data-zone="approaching"] { --zone: #e39a1c; }
-.zone-tab[data-zone="gate"]        { --zone: #1f9d55; }
-.zone-tab[data-zone="campus"]      { --zone: #ffcf3d; }
-.zone-tab[data-side="right"] { right: 0; border-radius: 30px 0 0 30px; border-right: 0; transform-origin: right center; animation: tab-ooze-right 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.zone-tab[data-side="left"]  { left: 0;  border-radius: 0 30px 30px 0; border-left: 0;  transform-origin: left center;  animation: tab-ooze-left 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.zone-tab svg { width: 16px; height: 16px; fill: none; stroke: #f4f5f7; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.zone-tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--zone); box-shadow: 0 0 8px var(--zone); }
-/* the liquid "neck": small curved joins above and below the tab, so it looks like it grows out of the screen edge */
-.zone-tab::before, .zone-tab::after { content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; }
-.zone-tab[data-side="right"]::before { right: 0; top: -14px;    background: radial-gradient(circle at 0 0, transparent 13px, rgba(30, 30, 34, 0.95) 14px); }
-.zone-tab[data-side="right"]::after  { right: 0; bottom: -14px; background: radial-gradient(circle at 0 100%, transparent 13px, rgba(30, 30, 34, 0.95) 14px); }
-.zone-tab[data-side="left"]::before  { left: 0;  top: -14px;    background: radial-gradient(circle at 100% 0, transparent 13px, rgba(30, 30, 34, 0.95) 14px); }
-.zone-tab[data-side="left"]::after   { left: 0;  bottom: -14px; background: radial-gradient(circle at 100% 100%, transparent 13px, rgba(30, 30, 34, 0.95) 14px); }
-.zone-tab.pulse .zone-tab-dot { animation: tab-pulse 0.9s ease-out 2; }
-@keyframes tab-ooze-right { from { transform: scaleX(0.2); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-@keyframes tab-ooze-left  { from { transform: scaleX(0.2); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-@keyframes tab-pulse { 0% { transform: scale(1); } 50% { transform: scale(2.1); } 100% { transform: scale(1); } }
-@media (max-width: 700px) { .zone-tab { top: 74px; } body.panel-open .zone-tab { opacity: 0; pointer-events: none; } }
-body.panel-open .zone-tab[data-side="left"] { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .zone-card, .zone-tab, .zone-tab-dot { transition: none; animation: none; } }
+
+.zone-handle {
+  position: absolute; z-index: 3; top: 16px; left: 50%; transform: translateX(-50%);
+  width: 68px; height: 28px; padding: 0; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; touch-action: none; animation: handle-drop 0.4s ease-out; --zone: #7d625a;
+}
+.zone-handle[hidden] { display: none; }
+.zone-handle::after { content: ""; position: absolute; inset: -12px -36px -18px; }     /* a bigger area for your finger */
+.zone-handle[data-zone="approaching"] { --zone: #e39a1c; }
+.zone-handle[data-zone="gate"]        { --zone: #1f9d55; }
+.zone-handle[data-zone="campus"]      { --zone: #ffcf3d; }
+.zone-handle svg { width: 16px; height: 16px; fill: none; stroke: #f4f5f7; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.zone-handle-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--zone); box-shadow: 0 0 8px var(--zone); }
+.zone-handle.pulse .zone-handle-dot { animation: handle-pulse 0.9s ease-out 2; }
+@keyframes handle-drop  { from { translate: 0 -16px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes handle-pulse { 0% { transform: scale(1); } 50% { transform: scale(2.1); } 100% { transform: scale(1); } }
+body.panel-open .zone-handle { left: calc(50% + var(--panel-width) / 2); }
+@media (max-width: 819px) {
+  .zone-handle { top: calc(72px + env(safe-area-inset-top, 0px)); }
+  body.panel-open .zone-handle { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .zone-card, .zone-card.is-hidden, .zone-handle, .zone-handle-dot { transition: none; animation: none; } }
 
 /* Floor pill: a soft light at the top (behind "All"), getting darker toward the last number */
 
@@ -2836,10 +2834,7 @@ body.is-touch #dock { background-color: rgba(28, 29, 33, 0.97); }
    MESSAGES: one popup at a time
    ===================================================================== */
 body.has-toast .zone-card,
-body.has-toast .zone-tab { visibility: hidden; }
-
-/* "fixed" = when the card slides off the screen, it cannot make the phone page wider */
-.zone-card { position: fixed; }
+body.has-toast .zone-handle { visibility: hidden; }
 
 /* =====================================================================
    LIGHTER ANIMATIONS FOR WEAKER PHONES (effects.js decides)
@@ -2864,7 +2859,8 @@ body.low-effects #dock { transition: transform 0.2s ease-out, opacity 0.2s ease,
 body.low-effects.panel-open #dock { transition: transform 0.2s ease-out, opacity 0.2s ease, visibility 0s !important; }
 body.low-effects .liquid-blob { transition: transform 0.18s ease-out !important; }
 body.low-effects .liquid-blob.no-anim { transition: none !important; }
-body.low-effects .zone-card { transition: translate 0.2s ease-out !important; }
+body.low-effects .zone-card { transition: translate 0.2s ease-out, visibility 0s !important; }
+body.low-effects .zone-card.is-hidden { transition: translate 0.2s ease-in, visibility 0s linear 0.2s !important; }
 body.low-effects .zone-card.is-dragging { transition: none !important; }
 body.low-effects .toast { transition: opacity 0.2s ease !important; }
 
@@ -2874,7 +2870,7 @@ body.low-effects .look-btn,
 body.low-effects .view-btn:not([aria-pressed="true"]),
 body.low-effects .locate-fab,
 body.low-effects .zone-card,
-body.low-effects .zone-tab,
+body.low-effects .zone-handle,
 body.low-effects #menuButton,
 body.low-effects .glass-btn:not(.ar-start) { background-color: rgba(30, 30, 34, 0.95); }
 body.low-effects .ar-start { background-color: rgba(18, 19, 23, 0.92); }

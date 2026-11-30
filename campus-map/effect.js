@@ -1,10 +1,10 @@
 /* =====================================================================
    effects.js  -  checks the phone, then keeps or reduces the animations
-   of the panel and buttons. The map stays the same.
+   of the panel, buttons and map.
 
    Strong phone: everything stays as it is.
-   Weaker phone: <body> gets the class "low-effects", and the last section
-   of style.css makes the animations lighter.
+   Weaker phone: <body> gets the class "low-effects". The last section of
+   style.css makes the animations lighter, and artmap.js tells the map.
 
    To test on any device, add this to the end of the web address:
        ?effects=low        or        ?effects=full
@@ -38,6 +38,7 @@
     if (reason || forced === "full") return;
     reason = why;
     document.body.classList.add("low-effects");
+    window.dispatchEvent(new Event("low-effects"));          // artmap.js passes it to the map
     showResult();
   }
 
@@ -90,16 +91,22 @@
     }), 1000);
   });
 
-  // Test 2: while you use the buttons. Some phones look strong but still stutter.
+  // Test 2: while you use the buttons or drag the map. Some phones look strong but still stutter.
   let slowTaps = 0, testing = false;
-  document.addEventListener("click", (event) => {
-    if (reason || testing || !event.target.closest || !event.target.closest(TESTED_BUTTONS)) return;
+  function testNow() {
+    if (reason || testing) return;
     testing = true;
     window.setTimeout(() => { testing = false; }, TAP_TEST_MS + 100);
     measureSpeed(TAP_TEST_MS, (speed) => {
-      if (speed < SLOW_FPS && ++slowTaps >= SLOW_TAPS_NEEDED) reduceEffects("buttons were stuttering");
+      if (speed < SLOW_FPS && ++slowTaps >= SLOW_TAPS_NEEDED) reduceEffects("it was stuttering while you used it");
     });
+  }
+  document.addEventListener("click", (event) => {
+    if (event.target.closest && event.target.closest(TESTED_BUTTONS)) testNow();
   }, true);
+  window.addEventListener("message", (event) => {
+    if (event.data && event.data.sac && event.data.event === "drag") testNow();
+  });
 
 
   /* ===== START ===== */

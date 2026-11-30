@@ -15,13 +15,15 @@
    SECTIONS
    1. Settings    3. Work out the zone
    2. Words       4. Show it (card + circle)
+                  5. Swipe up to hide, swipe down to show
    ===================================================================== */
 
 
 /* ===== 1. SETTINGS ===== */
 
 const ZONE_MIN_MOVE_METERS = 3;      // you must move this much before we say "toward" or "away"
-const ZONE_HIDE_AFTER_MS = 6000;     // the card slides away after this long (a small tab stays on the edge)
+const ZONE_HIDE_AFTER_MS = 6000;     // the card slides up by itself after this long
+const ZONE_SWIPE_PIXELS = 30;        // how far your finger moves up (hide) or down (show)
 
 const zoneEl = {};                   // page elements, filled in by initZone()
 let zoneLast = null;                 // the last position we were told: { lat, lng }
@@ -117,102 +119,13 @@ function describeZone(info) {
 /* ===== 4. SHOW IT ===== */
 
 function initZone() {
-  ["zoneCard", "zoneArrow", "zoneTitle", "zoneSub"].forEach((id) => { zoneEl[id] = document.getElementById(id); });
+  ["zoneCard", "zoneHandle", "zoneArrow", "zoneTitle", "zoneSub"].forEach((id) => { zoneEl[id] = document.getElementById(id); });
   zoneEl.zoneCard.addEventListener("click", () => {
     if (zoneDragged) { zoneDragged = false; return; }     // that was a swipe, not a tap
     const gate = NODES[GATE_NODE_ID];
     focusOn(gate.lat, gate.lng);          // tap the card: fly to the Main Gate
   });
   initZoneSwipe();
-}
-
-/* ===== 5. SWIPE THE CARD AWAY (a liquid tab stays on the edge) ===== */
-// Swipe the card right, left or up and it slides off the screen. A small liquid tab stays on that edge:
-// tap it, or swipe it back toward the middle, and the card returns.
-// The card also slides away by itself after ZONE_HIDE_AFTER_MS.
-let zoneTucked = null;       // null (showing), "left" or "right"
-let zoneHidByTimer = false;  // true = it slid away by itself (not by your finger)
-let zoneHideTimer = 0;
-let zoneDragged = false;     // true right after a swipe, so the tap that follows does nothing
-
-// side = null shows the card and starts the countdown. byTimer = true when nobody swiped it.
-function setZoneTucked(side, byTimer) {
-  zoneTucked = side;
-  zoneHidByTimer = Boolean(byTimer);
-  window.clearTimeout(zoneHideTimer);
-  if (!side) zoneHideTimer = window.setTimeout(hideZoneCard, ZONE_HIDE_AFTER_MS);
-  const card = zoneEl.zoneCard;
-  card.classList.toggle("is-tucked-right", side === "right");
-  card.classList.toggle("is-tucked-left", side === "left");
-  card.style.translate = "";
-  syncZoneTabs();
-}
-
-// The countdown ended. Wait longer if a finger is on the card, or a message is covering it.
-function hideZoneCard() {
-  const busy = zoneEl.zoneCard.classList.contains("is-dragging") || document.body.classList.contains("has-toast");
-  if (busy) zoneHideTimer = window.setTimeout(hideZoneCard, ZONE_HIDE_AFTER_MS);
-  else setZoneTucked("right", true);
-}
-
-// A message just left: if the card is showing, start its countdown again.
-function restartZoneCountdown() {
-  const card = zoneEl.zoneCard;
-  if (card && !card.hidden && !zoneTucked && !card.classList.contains("is-dragging")) setZoneTucked(null);
-}
-
-// Show the card again (the location button).
-function showZoneCard() {
-  if (!zoneEl.zoneCard.hidden) setZoneTucked(null);
-}
-
-function syncZoneTabs() {
-  const visible = !zoneEl.zoneCard.hidden;
-  document.getElementById("zoneTabLeft").hidden = !(visible && zoneTucked === "left");
-  document.getElementById("zoneTabRight").hidden = !(visible && zoneTucked === "right");
-}
-
-function initZoneSwipe() {
-  const card = zoneEl.zoneCard;
-  let startX = 0, startY = 0, startTime = 0, dragging = false;
-
-  card.addEventListener("pointerdown", (event) => {
-    startX = event.clientX; startY = event.clientY; startTime = Date.now(); dragging = true; zoneDragged = false;
-    card.setPointerCapture(event.pointerId);
-  });
-  card.addEventListener("pointermove", (event) => {
-    if (!dragging) return;
-    const dx = event.clientX - startX, dy = event.clientY - startY;
-    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) zoneDragged = true;
-    if (zoneDragged) { card.classList.add("is-dragging"); card.style.translate = dx + "px " + Math.min(0, dy) + "px"; }
-  });
-  function release(event) {
-    if (!dragging) return;
-    dragging = false;
-    card.classList.remove("is-dragging");
-    const dx = event.clientX - startX, dy = event.clientY - startY;
-    const fast = Math.hypot(dx, dy) / Math.max(1, Date.now() - startTime) > 0.5;
-    if (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && fast)) setZoneTucked(dx > 0 ? "right" : "left");
-    else if (dy < -45 || (dy < -25 && fast)) setZoneTucked("right");      // swiped up
-    else setZoneTucked(null);                                              // not far enough: springs back
-    window.setTimeout(() => { zoneDragged = false; }, 50);
-  }
-  card.addEventListener("pointerup", release);
-  card.addEventListener("pointercancel", release);
-
-  // The tabs: tap, or swipe toward the middle of the screen
-  ["zoneTabLeft", "zoneTabRight"].forEach((id) => {
-    const tab = document.getElementById(id);
-    tab.addEventListener("click", () => setZoneTucked(null));     // a tap brings the card back
-    let tabStartX = null;                                          // so does a swipe toward the middle of the screen
-    tab.addEventListener("pointerdown", (event) => { tabStartX = event.clientX; tab.setPointerCapture(event.pointerId); });
-    tab.addEventListener("pointermove", (event) => {
-      if (tabStartX === null) return;
-      const inward = tab.dataset.side === "right" ? tabStartX - event.clientX : event.clientX - tabStartX;
-      if (inward > 25) { tabStartX = null; setZoneTucked(null); }
-    });
-    tab.addEventListener("pointerup", () => { tabStartX = null; });
-  });
 }
 
 function updateZone(lat, lng) {
@@ -225,8 +138,7 @@ function updateZone(lat, lng) {
   zoneEl.zoneSub.textContent = words.sub;
   zoneEl.zoneCard.hidden = false;
   zoneEl.zoneCard.dataset.zone = info.zone;
-  document.querySelectorAll(".zone-tab").forEach((tab) => { tab.dataset.zone = info.zone; });
-  syncZoneTabs();
+  zoneEl.zoneHandle.dataset.zone = info.zone;
 
   // The little arrow points to the Main Gate (turned with the map, so it stays correct).
   const turn = info.toGateBearing - viewBearing();
@@ -239,11 +151,11 @@ function updateZone(lat, lng) {
     void zoneEl.zoneCard.offsetWidth;     // lets the animation start again
     zoneEl.zoneCard.classList.add("pop");
     if (navigator.vibrate && info.zone !== "far") navigator.vibrate(120);
-    if (!zoneTucked || zoneHidByTimer) {
-      setZoneTucked(null);                    // show the card for a few seconds
-    } else {                                  // you swiped it away: only the tab pulses to say "something changed"
-      const tab = document.getElementById(zoneTucked === "left" ? "zoneTabLeft" : "zoneTabRight");
-      tab.classList.remove("pulse"); void tab.offsetWidth; tab.classList.add("pulse");
+    if (!zoneHidden || zoneHidByTimer) {
+      setZoneHidden(false);                   // show the card for a few seconds
+    } else {                                  // you swiped it away: only the handle pulses to say "something changed"
+      const handle = zoneEl.zoneHandle;
+      handle.classList.remove("pulse"); void handle.offsetWidth; handle.classList.add("pulse");
     }
   }
 
@@ -257,4 +169,84 @@ function updateZone(lat, lng) {
 // After the plan was moved, the gate moved too: work it out again.
 function refreshZone() {
   if (zoneLast) updateZone(zoneLast.lat, zoneLast.lng);
+}
+
+
+/* ===== 5. SWIPE UP TO HIDE, SWIPE DOWN TO SHOW ===== */
+// Swipe the card up and it slides off the top of the screen. A small handle stays there:
+// swipe it down (or tap it) and the card returns.
+// The card also slides up by itself after ZONE_HIDE_AFTER_MS.
+let zoneHidden = false;      // true = the card is hidden and the handle is showing
+let zoneHidByTimer = false;  // true = it slid away by itself (not by your finger)
+let zoneHideTimer = 0;
+let zoneDragged = false;     // true right after a swipe, so the tap that follows does nothing
+
+// hidden = false shows the card and starts the countdown. byTimer = true when nobody swiped it.
+function setZoneHidden(hidden, byTimer) {
+  zoneHidden = hidden;
+  zoneHidByTimer = Boolean(byTimer);
+  window.clearTimeout(zoneHideTimer);
+  if (!hidden) zoneHideTimer = window.setTimeout(hideZoneCard, ZONE_HIDE_AFTER_MS);
+  zoneEl.zoneCard.classList.toggle("is-hidden", hidden);
+  zoneEl.zoneCard.style.translate = "";
+  zoneEl.zoneHandle.hidden = zoneEl.zoneCard.hidden || !hidden;     // no card yet = no handle
+}
+
+// The countdown ended. Wait longer if a finger is on the card, or a message is covering it.
+function hideZoneCard() {
+  const busy = zoneEl.zoneCard.classList.contains("is-dragging") || document.body.classList.contains("has-toast");
+  if (busy) zoneHideTimer = window.setTimeout(hideZoneCard, ZONE_HIDE_AFTER_MS);
+  else setZoneHidden(true, true);
+}
+
+// A message just left: if the card is showing, start its countdown again.
+function restartZoneCountdown() {
+  const card = zoneEl.zoneCard;
+  if (card && !card.hidden && !zoneHidden && !card.classList.contains("is-dragging")) setZoneHidden(false);
+}
+
+// Show the card again (the location button).
+function showZoneCard() {
+  if (!zoneEl.zoneCard.hidden) setZoneHidden(false);
+}
+
+function initZoneSwipe() {
+  const card = zoneEl.zoneCard, handle = zoneEl.zoneHandle;
+
+  // The card: it follows your finger upward. Far enough (or a quick flick) hides it.
+  let startY = 0, startTime = 0, dragging = false;
+  card.addEventListener("pointerdown", (event) => {
+    startY = event.clientY; startTime = Date.now(); dragging = true; zoneDragged = false;
+    card.setPointerCapture(event.pointerId);
+  });
+  card.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    const dy = event.clientY - startY;
+    if (Math.abs(dy) > 6) zoneDragged = true;
+    if (zoneDragged) { card.classList.add("is-dragging"); card.style.translate = "0 " + Math.min(0, dy) + "px"; }
+  });
+  function release(event) {
+    if (!dragging) return;
+    dragging = false;
+    card.classList.remove("is-dragging");
+    const up = startY - event.clientY;
+    const flick = up / Math.max(1, Date.now() - startTime) > 0.5;
+    if (up > ZONE_SWIPE_PIXELS || (up > ZONE_SWIPE_PIXELS / 2 && flick)) setZoneHidden(true);
+    else setZoneHidden(false);                    // not far enough: it springs back
+    window.setTimeout(() => { zoneDragged = false; }, 50);
+  }
+  card.addEventListener("pointerup", release);
+  card.addEventListener("pointercancel", release);
+
+  // The handle: swipe down, or tap
+  let handleStartY = null;
+  handle.addEventListener("click", () => setZoneHidden(false));
+  handle.addEventListener("pointerdown", (event) => { handleStartY = event.clientY; handle.setPointerCapture(event.pointerId); });
+  handle.addEventListener("pointermove", (event) => {
+    if (handleStartY === null || event.clientY - handleStartY < ZONE_SWIPE_PIXELS / 2) return;
+    handleStartY = null;
+    setZoneHidden(false);
+  });
+  handle.addEventListener("pointerup", () => { handleStartY = null; });
+  handle.addEventListener("pointercancel", () => { handleStartY = null; });
 }

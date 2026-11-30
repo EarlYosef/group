@@ -37,9 +37,26 @@ const DOORS = [
   [102, 50],    // Vaughan Building, front
   [117, 54],    // High School Building
   [121, 79],    // OC-MIT Hall, front
-  [129, 82],    // OC-MIT Hall, back
-  [136, 134]    // Gislander Building, east door (the gap between CL5 and D115)
+  [129, 82]     // OC-MIT Hall, back
+  // The Gislander Building: BFS uses the front [102, 50]. DFS uses the east door (DFS_SIDE_DOOR below).
 ];
+
+// A room that must be entered from one certain circle (normally the closest circle is used).
+const ROOM_CIRCLES = {
+  "D115": 137                   // from the hallway
+};
+
+// DFS only: for these rooms it walks around the east side and goes in through the side door
+// (the gap between CL5 and D115), then along the hallway. BFS does not use this door.
+const DFS_SIDE_DOOR = {
+  outside: 134,                 // the circle outside the door
+  inside: 136,                  // the circle just inside
+  front: 102,                   // the front entrance: if you are already past it, you are inside
+  besideDoor: ["D115"],         // rooms right next to the door: step in and you are there
+  rooms: ["ENGINEERING_DEPT", "D118", "D117", "D116", "D115", "CL5", "D112", "D111", "D110", "D109",
+          "D108", "D107", "D106", "D105", "D104", "D103", "D102", "CLINIC",
+          "BLD_COLLEGE_LIBRARY", "BLD_ENGINEERING_DEPT_2"]
+};
 
 // A straight hallway along a building. door = the blue circle it starts from, y = how far down the map it runs.
 // Upper floors use stairs placed at that door.  (I assumed the stairs are there: move them if not.)
@@ -314,7 +331,8 @@ BUILDINGS.forEach((building) => {
   building.rooms.filter((room) => room.name).forEach((room) => {
     const x = room.shape.reduce((sum, p) => sum + p[0], 0) / room.shape.length;
     const y = room.shape.reduce((sum, p) => sum + p[1], 0) / room.shape.length;
-    const door = room.hallPoint || nearestCircle({ x, y }, building.id).id;
+    const fixed = circleByNumber(ROOM_CIRCLES[room.name]);
+    const door = room.hallPoint || (fixed || nearestCircle({ x, y }, building.id)).id;
 
     // "D118/D117" is one room with two numbers: both can be searched
     const shared = /^D\d+\/D\d+$/i.test(room.name) ? room.name.split("/") : [room.name];
