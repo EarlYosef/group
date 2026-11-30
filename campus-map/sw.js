@@ -11,12 +11,12 @@
    If you ADD a new file to the project, add its name to NEEDED_FILES.
    ===================================================================== */
 
-const CACHE_NAME = "sac-map-v65";
+const CACHE_NAME = "sac-map-v66";
 
 // The app cannot work without these. If one is missing on the server, nothing is saved.
 const NEEDED_FILES = [
   "./", "index.html", "style.css", "manifest.webmanifest",
-  "campus-view.html", "data.js", "my-layout.js", "my-navigator.js", "layout.js", "plan.js", "graph.js", "artmap.js", "ar.js", "zone.js", "share.js", "app.js",
+  "campus-view.html", "data.js", "my-layout.js", "my-navigator.js", "layout.js", "plan.js", "graph.js", "artmap.js", "ar.js", "zone.js", "share.js", "effects.js", "app.js",
   "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"     // the 3D library
 ];
 

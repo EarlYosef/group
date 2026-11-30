@@ -70,17 +70,32 @@ let routePath = null;         // the route on screen (list of place ids), for th
 let following = false;        // true = the camera follows your blue dot
 let wantsFocus = false;       // true = the next GPS fix should move the camera to you
 let switchedToMyLocation = false;   // true once "Start from" switched to "my location" by itself
+let saidLocationFound = false;      // true once the "Location found" message was shown
 
 
 /* ===== 2. SMALL HELPERS ===== */
 
+// How long a message stays (milliseconds): longer text stays longer
+const MESSAGE_MIN_MS = 2500;
+const MESSAGE_MS_PER_LETTER = 45;
+const MESSAGE_MAX_MS = 8000;
+
 let statusTimer = 0;
 function setStatus(text) {
   statusBox.textContent = text;
-  // Show the message at the top, then let it fade away (longer text stays a little longer)
-  statusBox.classList.toggle("is-showing", Boolean(text));
+  showStatus(Boolean(text));
   window.clearTimeout(statusTimer);
-  if (text) statusTimer = window.setTimeout(() => statusBox.classList.remove("is-showing"), Math.min(12000, 4500 + text.length * 60));
+  if (!text) return;
+  statusTimer = window.setTimeout(() => {
+    showStatus(false);
+    restartZoneCountdown();       // the location card is visible again: give it its full time (zone.js)
+  }, Math.min(MESSAGE_MAX_MS, MESSAGE_MIN_MS + text.length * MESSAGE_MS_PER_LETTER));
+}
+
+// While a message shows, style.css hides the location card, so the two never sit on each other.
+function showStatus(on) {
+  statusBox.classList.toggle("is-showing", on);
+  document.body.classList.toggle("has-toast", on);
 }
 
 function isPhone() {
@@ -382,8 +397,8 @@ function setUserPosition(lat, lng, meters, heading) {
 
 // What to tell someone who is not on the campus yet.
 function outsideMessage(here) {
-  if (here.zone === "approaching") return "You are near the Main Gate. The map looks at the gate and will follow you once you walk in.";
-  return "You are about " + formatDistance(here.centerMeters) + " from the campus, so the map looks at the Main Gate. It will follow you once you walk in.";
+  if (here.zone === "approaching") return "Near the Main Gate. The map follows you once you walk in.";
+  return "You are outside the campus. Showing the Main Gate.";
 }
 
 // Follow mode: the camera stays on the blue dot. Dragging the map turns it off.
@@ -396,6 +411,7 @@ function setFollowing(on) {
 // The round button (and the "Use my location" button in the panel).
 // First tap: ask for permission and start tracking. Later taps: jump back to the blue dot.
 function locateMe() {
+  if (userPos) showZoneCard();          // bring the location card back (zone.js)
   if (userPos && watchId !== null) {
     const here = classifyLocation(userPos.lat, userPos.lng);
     if (here.zone === "far" || here.zone === "approaching") {
@@ -430,7 +446,8 @@ function startTracking() {
       const here = cleanFix(c.latitude, c.longitude, c.accuracy);     // smooth out GPS jumps, stick to the walkways
       if (!here) return;                                              // a wild jump: wait for the next point
       setUserPosition(here.lat, here.lng, c.accuracy, c.heading);
-      if (!destinationId && lastZone !== "far") {     // (far away: the "from the campus" message stays)
+      if (!destinationId && lastZone !== "far" && !saidLocationFound) {   // say it once, not on every GPS update
+        saidLocationFound = true;
         setStatus(`Location found (accurate to about ${Math.round(c.accuracy)} m). Type a room and press Go.`);
       }
     },
@@ -580,11 +597,8 @@ function showRoute(fitMap) {
   showDestination(destinationId);
   setMenuLabel(`${NODES[destinationId].name} \u00b7 ${routes[0].path.length - 1} steps`);
 
-  let message = `Directions to ${NODES[destinationId].name} (from ${NODES[start.id].hidden ? "your location" : NODES[start.id].name}).`;
-  if (start.meters > FAR_FROM_CAMPUS_METERS) {
-    message += ` You are about ${formatDistance(start.meters)} from the campus, so directions start at the Main Gate. If you are really on campus, open Testing tools and use 'Bring the plan to my location'.`;
-  }
-  setStatus(message);
+  // Short message. The location card already says how far you are from the campus.
+  setStatus(`Directions to ${NODES[destinationId].name} from ${NODES[start.id].hidden ? "your location" : NODES[start.id].name}.`);
 
   if (fitMap) flyToRoute(routes[0].path, cameraPadding());
 }
@@ -676,7 +690,13 @@ function bindEvents() {
     setStatus("Type a room first (for example D112), press Go, then tap AR guide.");
   });
   startSelect.addEventListener("change", () => showRoute(false));
-  algoSelect.addEventListener("change", () => { syncAlgoList(); showRoute(false); });
+  // The button moves first, then the route is drawn (drawing is heavy, so the tap would feel stuck)
+  let routeTimer = 0;
+  algoSelect.addEventListener("change", () => {
+    syncAlgoList();
+    window.clearTimeout(routeTimer);
+    routeTimer = window.setTimeout(() => showRoute(false), 60);
+  });
   // The glass list of algorithms: choosing a row sets the (hidden) dropdown, which does the work
   document.querySelectorAll("[data-algo-choice]").forEach((row) => {
     row.addEventListener("click", () => {
@@ -854,7 +874,7 @@ function initPanelSwipe() {
     if (!decided && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
       decided = true;
       dragging = dx < 0 && Math.abs(dx) > Math.abs(dy) * 1.4;     // only a clear swipe to the left
-      if (dragging) dock.style.transition = "none";
+      if (dragging) dock.style.setProperty("transition", "none", "important");   // the panel sticks to your finger
     }
     if (dragging) dock.style.transform = "translateX(" + Math.min(0, dx) + "px)";
   }, { passive: true });
@@ -896,6 +916,7 @@ function setupLiquid(container, options) {
   }
 
   function place(animate) {
+    const lowEffects = document.body.classList.contains("low-effects");     // weaker phone (effects.js)
     const items = container.querySelectorAll(".floor-btn, .algo-row");
     const item = container.querySelector('[aria-pressed="true"], [aria-checked="true"]');
     if (!item || !item.offsetHeight) return;
@@ -909,6 +930,8 @@ function setupLiquid(container, options) {
       move(top, bottom, height, false);
       blob.offsetHeight;                                  // apply now, before the animation comes back
       blob.classList.remove("no-anim");
+    } else if (top !== lastTop && lowEffects) {
+      move(top, bottom, height, false);                   // a simple slide: no stretch, no water drop
     } else if (top !== lastTop) {
       // 1) stretch from the old spot to the new one, 2) let the tail catch up and settle
       window.clearTimeout(timer);
@@ -966,6 +989,7 @@ function initLiquid() {
 
   // Every glass button squishes a little and sends a ripple from where you touched it.
   document.addEventListener("pointerdown", (event) => {
+    if (document.body.classList.contains("low-effects")) return;            // no ripple on weaker phones
     const target = event.target.closest && event.target.closest(".floor-btn, .algo-row, .btn-outline, .view-btn, .locate-fab");
     if (!target || target.classList.contains("ar-start")) return;
     if (document.body.classList.contains("is-touch") && target.matches(".floor-btn, .algo-row")) return;   // lighter on phones

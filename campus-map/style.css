@@ -2832,3 +2832,49 @@ body.is-touch #dock { background-color: rgba(28, 29, 33, 0.97); }
 
 /* "Install app" button at the bottom of the panel */
 #installButton:not([hidden]) { display: block; width: 100%; margin: 12px 0 4px; }
+/* =====================================================================
+   MESSAGES: one popup at a time
+   ===================================================================== */
+body.has-toast .zone-card,
+body.has-toast .zone-tab { visibility: hidden; }
+
+/* "fixed" = when the card slides off the screen, it cannot make the phone page wider */
+.zone-card { position: fixed; }
+
+/* =====================================================================
+   LIGHTER ANIMATIONS FOR WEAKER PHONES (effects.js decides)
+   The design stays the same. Only the movement and the blur are lighter.
+   ===================================================================== */
+
+/* 1) No decoration animations (pop, spin, pulse, ripple, water drop) */
+body.low-effects *,
+body.low-effects *::before,
+body.low-effects *::after {
+  animation: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.low-effects .liquid-drop,
+body.low-effects .liquid-ripple { display: none; }
+body.low-effects .ar-arrow { filter: none; }
+
+/* 2) Only a few short, cheap movements stay (change the times here) */
+body.low-effects #dock { transition: transform 0.2s ease-out, opacity 0.2s ease, visibility 0s linear 0.2s !important; }
+body.low-effects.panel-open #dock { transition: transform 0.2s ease-out, opacity 0.2s ease, visibility 0s !important; }
+body.low-effects .liquid-blob { transition: transform 0.18s ease-out !important; }
+body.low-effects .liquid-blob.no-anim { transition: none !important; }
+body.low-effects .zone-card { transition: translate 0.2s ease-out !important; }
+body.low-effects .zone-card.is-dragging { transition: none !important; }
+body.low-effects .toast { transition: opacity 0.2s ease !important; }
+
+/* 3) No blur means the see-through glass needs to be nearly solid, so words stay easy to read */
+body.low-effects #dock { background-color: rgba(28, 29, 33, 0.97); }
+body.low-effects .look-btn,
+body.low-effects .view-btn:not([aria-pressed="true"]),
+body.low-effects .locate-fab,
+body.low-effects .zone-card,
+body.low-effects .zone-tab,
+body.low-effects #menuButton,
+body.low-effects .glass-btn:not(.ar-start) { background-color: rgba(30, 30, 34, 0.95); }
+body.low-effects .ar-start { background-color: rgba(18, 19, 23, 0.92); }

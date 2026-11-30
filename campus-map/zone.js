@@ -6,6 +6,8 @@
    The limits (CAMPUS_LIMIT_METERS, GATE_*...) are in data.js.
 
    app.js CALLS
+   showZoneCard()             when the location button is tapped
+   restartZoneCountdown()     when a message at the top disappears
    initZone()                 once, when the page starts
    updateZone(lat, lng)       every time the GPS gives a new position
    refreshZone()              after the plan moved (redo the last position)
@@ -19,6 +21,7 @@
 /* ===== 1. SETTINGS ===== */
 
 const ZONE_MIN_MOVE_METERS = 3;      // you must move this much before we say "toward" or "away"
+const ZONE_HIDE_AFTER_MS = 6000;     // the card slides away after this long (a small tab stays on the edge)
 
 const zoneEl = {};                   // page elements, filled in by initZone()
 let zoneLast = null;                 // the last position we were told: { lat, lng }
@@ -126,16 +129,41 @@ function initZone() {
 /* ===== 5. SWIPE THE CARD AWAY (a liquid tab stays on the edge) ===== */
 // Swipe the card right, left or up and it slides off the screen. A small liquid tab stays on that edge:
 // tap it, or swipe it back toward the middle, and the card returns.
+// The card also slides away by itself after ZONE_HIDE_AFTER_MS.
 let zoneTucked = null;       // null (showing), "left" or "right"
+let zoneHidByTimer = false;  // true = it slid away by itself (not by your finger)
+let zoneHideTimer = 0;
 let zoneDragged = false;     // true right after a swipe, so the tap that follows does nothing
 
-function setZoneTucked(side) {
+// side = null shows the card and starts the countdown. byTimer = true when nobody swiped it.
+function setZoneTucked(side, byTimer) {
   zoneTucked = side;
+  zoneHidByTimer = Boolean(byTimer);
+  window.clearTimeout(zoneHideTimer);
+  if (!side) zoneHideTimer = window.setTimeout(hideZoneCard, ZONE_HIDE_AFTER_MS);
   const card = zoneEl.zoneCard;
   card.classList.toggle("is-tucked-right", side === "right");
   card.classList.toggle("is-tucked-left", side === "left");
   card.style.translate = "";
   syncZoneTabs();
+}
+
+// The countdown ended. Wait longer if a finger is on the card, or a message is covering it.
+function hideZoneCard() {
+  const busy = zoneEl.zoneCard.classList.contains("is-dragging") || document.body.classList.contains("has-toast");
+  if (busy) zoneHideTimer = window.setTimeout(hideZoneCard, ZONE_HIDE_AFTER_MS);
+  else setZoneTucked("right", true);
+}
+
+// A message just left: if the card is showing, start its countdown again.
+function restartZoneCountdown() {
+  const card = zoneEl.zoneCard;
+  if (card && !card.hidden && !zoneTucked && !card.classList.contains("is-dragging")) setZoneTucked(null);
+}
+
+// Show the card again (the location button).
+function showZoneCard() {
+  if (!zoneEl.zoneCard.hidden) setZoneTucked(null);
 }
 
 function syncZoneTabs() {
@@ -166,7 +194,7 @@ function initZoneSwipe() {
     const fast = Math.hypot(dx, dy) / Math.max(1, Date.now() - startTime) > 0.5;
     if (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && fast)) setZoneTucked(dx > 0 ? "right" : "left");
     else if (dy < -45 || (dy < -25 && fast)) setZoneTucked("right");      // swiped up
-    else card.style.translate = "";                                        // not far enough: springs back
+    else setZoneTucked(null);                                              // not far enough: springs back
     window.setTimeout(() => { zoneDragged = false; }, 50);
   }
   card.addEventListener("pointerup", release);
@@ -211,7 +239,9 @@ function updateZone(lat, lng) {
     void zoneEl.zoneCard.offsetWidth;     // lets the animation start again
     zoneEl.zoneCard.classList.add("pop");
     if (navigator.vibrate && info.zone !== "far") navigator.vibrate(120);
-    if (zoneTucked) {                         // the card is tucked away: the tab pulses to say "something changed"
+    if (!zoneTucked || zoneHidByTimer) {
+      setZoneTucked(null);                    // show the card for a few seconds
+    } else {                                  // you swiped it away: only the tab pulses to say "something changed"
       const tab = document.getElementById(zoneTucked === "left" ? "zoneTabLeft" : "zoneTabRight");
       tab.classList.remove("pulse"); void tab.offsetWidth; tab.classList.add("pulse");
     }
