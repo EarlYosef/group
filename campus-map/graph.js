@@ -82,7 +82,10 @@ function dfs(current, goal, visited = new Set(), path = []) {
 
   if (current === goal) return path;
 
-  const nextPlaces = graph[current].filter((n) => canPassThrough(n, path[0], goal)).sort((a, b) => straightDistance(a, goal) - straightDistance(b, goal));
+  // Try the neighbours closest to the goal first
+  const nextPlaces = graph[current]
+    .filter((n) => canPassThrough(n, path[0], goal))
+    .sort((a, b) => straightDistance(a, goal) - straightDistance(b, goal));
   for (const next of nextPlaces) {
     if (!visited.has(next)) {
       const result = dfs(next, goal, visited, path);
@@ -213,30 +216,28 @@ function findNodeFromText(text) {
   return starts || contains || null;
 }
 
-// Position of a node as: [lng, lat]  (longitude FIRST)
-function toLngLat(id) {
-  return [NODES[id].lng, NODES[id].lat];
+// Degrees to radians (used by the two functions below).
+function toRadians(deg) {
+  return (deg * Math.PI) / 180;
 }
 
 // Distance in meters between two lat/lng points (haversine formula).
 function distanceMeters(lat1, lng1, lat2, lng2) {
   const R = 6371000;
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
+  const dLat = toRadians(lat2 - lat1);
+  const dLng = toRadians(lng2 - lng1);
   const a = Math.pow(Math.sin(dLat / 2), 2) +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.pow(Math.sin(dLng / 2), 2);
+            Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.pow(Math.sin(dLng / 2), 2);
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
 // Compass direction (0-360 degrees) from one point to another.
 // The camera uses it so the route points "up" the screen.
 function bearingDegrees(from, to) {
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const dLng = toRad(to.lng - from.lng);
-  const y = Math.sin(dLng) * Math.cos(toRad(to.lat));
-  const x = Math.cos(toRad(from.lat)) * Math.sin(toRad(to.lat)) -
-            Math.sin(toRad(from.lat)) * Math.cos(toRad(to.lat)) * Math.cos(dLng);
+  const dLng = toRadians(to.lng - from.lng);
+  const y = Math.sin(dLng) * Math.cos(toRadians(to.lat));
+  const x = Math.cos(toRadians(from.lat)) * Math.sin(toRadians(to.lat)) -
+            Math.sin(toRadians(from.lat)) * Math.cos(toRadians(to.lat)) * Math.cos(dLng);
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 

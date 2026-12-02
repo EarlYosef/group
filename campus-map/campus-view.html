@@ -11,98 +11,81 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ececea;--mut:#9a9990;--card:#222427;--bd:#383b3f;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#17181a;--fg:#ececea;--mut:#9a9990;--card:#222427;--bd:#383b3f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{padding:14px 16px 4px}
 h1{font-size:18px;margin:0}
 .sub{margin:2px 0 0;color:var(--mut);font-size:13px}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px}
 .ctrl label,.ctrl button,.ctrl select{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:20px;padding:6px 12px;font-size:13px;display:flex;gap:6px;align-items:center;font-family:inherit}
 .ctrl button{cursor:pointer}
-#stage{position:relative;margin:0 12px;height:68vh;min-height:360px;border:1px solid var(--bd);border-radius:12px;overflow:hidden;touch-action:none}
+#stage{overflow:hidden;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
-#hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut);background:var(--card);padding:3px 9px;border-radius:10px;pointer-events:none;opacity:.9}
-#info{margin:10px 12px;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+#hint{position:absolute;border-radius:10px;pointer-events:none;opacity:.9}
 #info b{display:block}
 button:disabled{opacity:.45}
-#edTools{display:none;margin:0 12px 8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;flex-wrap:wrap;gap:6px;align-items:center}
+#edTools{display:none;flex-wrap:wrap;gap:6px;align-items:center}
 #edTools.on{display:flex}
-#edTools button,#edTools label{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 11px;font-size:13px;font-family:inherit;cursor:pointer}
-#edTools button.ton{outline:2px solid #4a8dff}
-#edTools input[type=text]{flex:1;min-width:150px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 11px;font-size:14px;font-family:inherit}
-#bdTools{display:none;margin:0 12px 8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;flex-wrap:wrap;gap:6px;align-items:center}
+#edTools button,#edTools label{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 11px;font-family:inherit;cursor:pointer}
+#edTools input[type=text]{flex:1;min-width:150px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;font-family:inherit}
+#bdTools{display:none;flex-wrap:wrap;gap:6px;align-items:center}
 #bdTools.on{display:flex}
 #bdTools button,#bdTools input{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 11px;font-size:13px;font-family:inherit;cursor:pointer}
 #bdTools input{width:62px;cursor:text}
-#bdTools button.ton{outline:2px solid #ff8a00}
-#bdMsg{flex-basis:100%;font-size:12px;color:var(--mut)}
-#pad{position:absolute;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,38px);gap:4px;touch-action:none;user-select:none}
-#pad button{height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);opacity:.85;font-size:14px;font-family:inherit}
-#flTools{display:none;margin:0 12px 8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;flex-wrap:wrap;gap:6px;align-items:center}
+#bdMsg{flex-basis:100%;color:var(--mut)}
+#pad{position:absolute;display:grid;gap:4px;touch-action:none;user-select:none}
+#pad button{border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);opacity:.85;font-family:inherit}
+#flTools{display:none;flex-wrap:wrap;gap:6px;align-items:center}
 #flTools.on{display:flex}
-#flTools button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 11px;font-size:13px;font-family:inherit;cursor:pointer}
-#flTools textarea{flex-basis:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:6px;font-size:12px;font-family:monospace}
-#flMsg{flex-basis:100%;font-size:12px;color:var(--mut)}
+#flTools textarea{flex-basis:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font-family:monospace}
+#flMsg{flex-basis:100%;color:var(--mut)}
 #bdTools button.ton{outline:2px solid #ff8a00}
-#nvTools{display:none;margin:0 12px 8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;flex-wrap:wrap;gap:6px;align-items:center}
+#nvTools{display:none;flex-wrap:wrap;gap:6px;align-items:center}
 #nvTools.on{display:flex}
 #nvTools button,#nvTools input,#nvTools select,#edTools select,#bdTools select,#srRes button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 9px;font-size:13px;font-family:inherit}
-#nvTools label{display:flex;gap:4px;align-items:center;font-size:13px}
-#nvMsg{flex-basis:100%;font-size:12px;color:var(--mut)}
-#srRes{margin:0 12px 6px;display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+#nvTools label{display:flex;align-items:center;}
+#nvMsg{flex-basis:100%;color:var(--mut)}
+#srRes{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 #edFl{display:flex;gap:6px;align-items:center}
-#edMsg{flex-basis:100%;font-size:12px;color:var(--mut)}
+#edMsg{flex-basis:100%;color:var(--mut)}
 .rn{display:flex;gap:6px;margin-top:8px}
-.rn input{flex:1;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:6px 12px;font-size:14px;font-family:inherit}
-.rn button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:6px 12px;font-size:13px;font-family:inherit;cursor:pointer}
-.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
-.top button,.top select,.top input{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:20px;padding:6px 12px;font-size:13px;font-family:inherit}
-.top input{width:150px}
-#tabs{display:flex;gap:6px;margin:2px 12px 8px;overflow-x:auto;white-space:nowrap}
-#tabs button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:18px;padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer}
-#tabs button.ton{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-#pnView,#fnTools,#floorBar{display:none;margin:0 12px 8px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;flex-wrap:wrap;gap:6px;align-items:center}
+.rn input{flex:1;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;font-family:inherit}
+.rn button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;font-family:inherit;cursor:pointer}
+.top{align-items:center;}
+.top button,.top select,.top input{font-family:inherit}
+#tabs{display:flex;gap:6px;white-space:nowrap}
+#tabs button{font-family:inherit;cursor:pointer}
+#pnView,#fnTools,#floorBar{display:none;padding:8px;flex-wrap:wrap;gap:6px;align-items:center}
 #pnView.on,#fnTools.on,#floorBar.on{display:flex}
-#pnView label,#fnTools label,#bdTools label,#flTools label{display:flex;gap:4px;align-items:center;font-size:13px}
+#pnView label,#fnTools label,#bdTools label,#flTools label{display:flex;align-items:center;}
 #fnTools button,#fnTools input,#fnTools select,#pnView input[type=text],#floorBar button,#flTools button,#edTools button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;padding:5px 10px;font-size:13px;font-family:inherit;cursor:pointer}
 #fnTools button.ton,#edTools button.ton{outline:2px solid #4a8dff}
 .pal{display:contents}
-.grp{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px;border-top:1px solid var(--bd)}
+.grp{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--bd)}
 .grp:first-child{border-top:0;padding-top:0}
-.grp>b{flex-basis:100%;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.grp>b{flex-basis:100%;font-size:11px;letter-spacing:.04em;text-transform:uppercase;}
 #floorBar>b{font-size:11px;text-transform:uppercase;color:var(--mut)}
-.grp>b.gh{cursor:pointer;user-select:none;padding:3px 2px}
+.grp>b.gh{cursor:pointer;user-select:none;}
 .grp>b.gh::before{content:"\25BE";display:inline-block;width:16px}
 .grp.shut>b.gh::before{content:"\25B8"}
 .grp.shut>*:not(b){display:none!important}
 .grp.shut{padding-bottom:0}
 .note{margin:0 12px 20px;color:var(--mut);font-size:12px}
 /* ===== comfortable sizes ===== */
-.top button,.top select,.top input,#tabs button,#srRes button,#fnTools button,#fnTools select,#floorBar button,#flTools button,#edTools button,#edTools select,#bdTools button,#bdTools select,#nvTools button,#nvTools select,.rn button{min-height:42px;padding:9px 15px;font-size:15px}
-#bdTools input[type=number],#bdTools input[type=text],#fnTools input[type=number],#edTools input[type=number],#edTools input[type=text],#nvTools input[type=number],#flTools textarea,.rn input,.top input{min-height:42px;font-size:16px;padding:8px 12px}
-#bdTools input[type=number],#fnTools input[type=number],#edTools input[type=number],#nvTools input[type=number]{width:84px!important}
 #nvLat,#nvLon{width:130px!important}
-#pnView label,#fnTools label,#bdTools label,#flTools label,#nvTools label,#edTools label{font-size:15px;gap:8px}
 input[type=checkbox]{width:22px!important;height:22px;min-height:0}
 input[type=range]{min-height:34px}
-.grp{gap:8px}
-.grp>b.gh{font-size:13px;padding:11px 4px}
-#pnView,#bdTools,#edTools,#fnTools,#nvTools,#flTools{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px}
-#stage{height:58vh}
+#pnView,#bdTools,#edTools,#fnTools,#nvTools,#flTools{overflow-y:auto;-webkit-overflow-scrolling:touch;}
 #bdMsg,#edMsg,#nvMsg,#flMsg{font-size:13px}
-#pad{grid-template-columns:repeat(4,46px)}
-#pad button{height:42px;font-size:16px}
-@media (max-width:520px){.top button,.top select{flex:1 1 auto}#tabs button{flex:1 0 auto}}
-#pnView button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;min-height:42px;padding:9px 15px;font-size:15px;font-family:inherit;cursor:pointer}
+#pad button{font-size:16px}
+#pnView button{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:16px;font-family:inherit;cursor:pointer}
 #pnView button.ton{outline:2px solid #4a8dff}
 /* compact controls and bigger map */
 .top button,.top select,.top input,#tabs button,#srRes button,#fnTools button,#fnTools select,#floorBar button,#flTools button,#edTools button,#edTools select,#bdTools button,#bdTools select,#nvTools button,#nvTools select,#pnView button,.rn button{min-height:34px;padding:5px 10px;font-size:13px}
 #bdTools input[type=number],#bdTools input[type=text],#fnTools input[type=number],#edTools input[type=number],#edTools input[type=text],#nvTools input[type=number],.rn input,.top input{min-height:34px;font-size:16px;padding:4px 8px}
 #bdTools input[type=number],#fnTools input[type=number],#edTools input[type=number],#nvTools input[type=number]{width:72px!important}
-#pnView label,#fnTools label,#bdTools label,#flTools label,#nvTools label,#edTools label{font-size:13px;gap:6px}
 .grp>b.gh{font-size:12px;padding:7px 4px}
 .grp{gap:6px}
-#pnView,#bdTools,#edTools,#fnTools,#nvTools,#flTools{max-height:32vh;padding:8px}
+#pnView,#bdTools,#edTools,#fnTools,#nvTools,#flTools{padding:8px}
 #stage{height:70vh}
 #pad{grid-template-columns:repeat(4,40px)}
 #pad button{height:36px}
@@ -119,13 +102,13 @@ header .sub{font-size:11px;color:#c9d3ea;margin:0;text-shadow:0 1px 3px #000}
 .note{display:none}
 #stage{position:fixed;inset:0;height:100vh!important;min-height:0;margin:0;border:0;border-radius:0;z-index:1}
 #hint{left:12px;top:44px;bottom:auto;background:transparent;color:#dfe7fb;text-shadow:0 1px 3px #000;font-size:12px;max-width:min(520px,58vw);padding:0}
-#pad{top:96px;left:10px;bottom:auto;right:auto}
+#pad{bottom:auto;}
 .top{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-wrap:nowrap;gap:6px;max-width:98vw;overflow-x:auto;padding:6px;margin:0;background:transparent}
 #tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(56px + env(safe-area-inset-bottom));z-index:40;margin:0;max-width:98vw;overflow-x:auto;padding:0 4px}
 .top button,.top select,.top input,#tabs button{background:#1a2440;color:#e8ecf5;border:1px solid #2b3a63;border-radius:10px;min-height:32px;padding:5px 11px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
 .top input{width:130px;cursor:text}
 .top button.ton,#tabs button.ton{background:#1f5fd6;border-color:#4b86f2;color:#fff}
-#pnView,#bdTools,#edTools,#fnTools,#nvTools,#flTools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(102px + env(safe-area-inset-bottom));width:min(96vw,920px);max-height:42vh;margin:0;z-index:35;background:rgba(14,20,36,.93);border:1px solid #2b3a63;border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#pnView,#bdTools,#edTools,#fnTools,#nvTools,#flTools{position:fixed;margin:0;z-index:35;background:rgba(14,20,36,.93);border:1px solid #2b3a63;border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #floorBar{position:fixed;left:50%;transform:translateX(-50%);top:56px;z-index:36;max-width:96vw;margin:0;background:rgba(14,20,36,.93);border:1px solid #2b3a63;border-radius:12px}
 #info{position:fixed;right:12px;top:10px;width:min(270px,62vw);margin:0;z-index:36;background:rgba(14,20,36,.93);border:1px solid #2b3a63;border-radius:12px;font-size:13px;padding:10px 12px}
 #srRes{position:fixed;left:12px;bottom:calc(106px + env(safe-area-inset-bottom));z-index:50;margin:0}
@@ -849,21 +832,11 @@ $("nvClr").onclick=function(){route=null;drawRoute3();draw2d();nvMsg("Route clea
 var rtG=null;
 function pinSp(col,x,y,z){var c=document.createElement("canvas");c.width=96;c.height=128;var g=c.getContext("2d");g.fillStyle=col;g.beginPath();g.arc(48,44,34,Math.PI*.78,Math.PI*2.22);g.lineTo(48,122);g.closePath();g.fill();g.lineWidth=4;g.strokeStyle="#fff";g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(48,44,13,0,7);g.fill();
 var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(9,12,1);sp.position.set(x,y+7,z);sp.renderOrder=14;return sp}
-function drawRoute3(){if(rtG){scene.remove(rtG);rtG=null}if(!route)return;rtG=new THREE.Group();var P=route.pts,col=ART?0xffd54a:0xff3b30;
-function bar(L,h,w,t,x,y,z,ry){var m=new THREE.Mesh(new THREE.BoxGeometry(L,h,w),new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:t<1,opacity:t}));m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=13;rtG.add(m)}
-for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],y0=a.f*FH+1.6,y1=b.f*FH+1.6;if(a.f!=b.f){bar(1.2,Math.abs(y1-y0),1.2,1,a.x-CX,(y0+y1)/2,a.y-CZ,0);continue}
-var dx=b.x-a.x,dz=b.y-a.y,L=Math.hypot(dx,dz)||.1,ry=-Math.atan2(dz,dx),mx=(a.x+b.x)/2-CX,mz=(a.y+b.y)/2-CZ;if(ART)bar(L,.5,5,.28,mx,y0,mz,ry);bar(L,.7,1.6,1,mx,y0,mz,ry)}
-if(ART)P.forEach(function(q,i){if(i>0&&i<P.length-1){var d=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),new THREE.MeshBasicMaterial({color:0xff9f1c,depthTest:false}));d.position.set(q.x-CX,q.f*FH+1.8,q.y-CZ);d.renderOrder=14;rtG.add(d)}});
-var A0=P[0],B0=P[P.length-1];rtG.add(pinSp("#2f6fe0",A0.x-CX,A0.f*FH+1.6,A0.y-CZ));rtG.add(pinSp("#a31d4a",B0.x-CX,B0.f*FH+1.6,B0.y-CZ));
-var s1=label("Start",A0.x-CX,A0.f*FH+23,A0.y-CZ,22),s2=label(route.endName||"Destination",B0.x-CX,B0.f*FH+23,B0.y-CZ,Math.max(26,(route.endName||"Destination").length*3.2));labels.remove(s1);labels.remove(s2);rtG.add(s1,s2);scene.add(rtG)}
+// The route is drawn further down, in the app's part (search "drawRoute3 = function" and "drawRoute2 = function").
+function drawRoute3(){}
 function pin2(x,y,col,txt){se("path",{d:"M"+x+","+y+" c-5,-7 -7,-10 -7,-14 a7,7 0 1 1 14,0 c0,4 -2,7 -7,14z",fill:col,stroke:"#fff","stroke-width":.9,"pointer-events":"none"});se("circle",{cx:x,cy:y-14,r:2.6,fill:"#fff","pointer-events":"none"});
 var t=se("text",{x:x,y:y-24,"text-anchor":"middle","font-size":5.5,"font-weight":700,fill:"#fff",stroke:"#000","stroke-width":.7,"paint-order":"stroke","pointer-events":"none"});t.textContent=txt}
-function drawRoute2(){if(!route)return;var P=route.pts,segs=[],cur=[];P.forEach(function(q){if(q.f==curF)cur.push(q);else{if(cur.length>1)segs.push(cur);cur=[]}});if(cur.length>1)segs.push(cur);
-segs.forEach(function(sg){var pts=sg.map(function(q){return q.x+","+q.y}).join(" ");if(ART)se("polyline",{points:pts,fill:"none",stroke:"#ffd54a","stroke-width":6,opacity:.28,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"});
-se("polyline",{points:pts,fill:"none",stroke:ART?"#ffe27a":"#ff3b30","stroke-width":2.2,"stroke-linecap":"round","stroke-linejoin":"round","pointer-events":"none"});
-for(var i=1;i<sg.length;i++){var a=sg[i-1],b=sg[i],L=Math.hypot(b.x-a.x,b.y-a.y),an=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;for(var t=14;t<L-4;t+=16){se("polygon",{points:"-2.6,-2 2.6,0 -2.6,2",transform:"translate("+(a.x+(b.x-a.x)*t/L)+","+(a.y+(b.y-a.y)*t/L)+") rotate("+an+")",fill:ART?"#fff7c2":"#fff","pointer-events":"none"})}}
-sg.forEach(function(q,i){if(i>0&&i<sg.length-1)se("circle",{cx:q.x,cy:q.y,r:1.8,fill:"#ff9f1c",stroke:"#fff","stroke-width":.5,"pointer-events":"none"})})});
-var a0=P[0],b0=P[P.length-1];if(a0.f==curF)pin2(a0.x,a0.y,"#2f6fe0","Start");if(b0.f==curF)pin2(b0.x,b0.y,"#a31d4a",route.endName||"Destination")}
+function drawRoute2(){}
 // --- export for the navigator project
 function gxy(x,y){var m=cfg.mpu||.5,dx=(x-CX)*m,dy=-(y-CZ)*m,la=parseFloat(cfg.lat),lo=parseFloat(cfg.lon);if(isFinite(la)&&isFinite(lo))return[+(lo+dx/(111320*Math.cos(la*Math.PI/180))).toFixed(7),+(la+dy/110574).toFixed(7)];return[+dx.toFixed(2),+dy.toFixed(2)]}
 function bPoly(n,x,y,w,h){return[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]].map(function(p){var q=plP(n,p[0],p[1]);return gxy(q[0],q[1])})}
@@ -1257,8 +1230,8 @@ function drawMarks2() {
   }
   if (gate) {
     var ring = se("circle", { cx: gate.x, cy: gate.y, r: 8, fill: "none", stroke: "#ffd54a", "stroke-width": 1.5 }, g);
-    if (!lighter) se("animate", { attributeName: "r", values: "5;20", dur: "1.8s", repeatCount: "indefinite" }, ring);
-    if (!lighter) se("animate", { attributeName: "opacity", values: "1;0", dur: "1.8s", repeatCount: "indefinite" }, ring);
+    if (quality.blink) se("animate", { attributeName: "r", values: "5;20", dur: "1.8s", repeatCount: "indefinite" }, ring);
+    if (quality.blink) se("animate", { attributeName: "opacity", values: "1;0", dur: "1.8s", repeatCount: "indefinite" }, ring);
   }
   if (pin) pin2(pin.x, pin.y, "#ff8a00", "Shared");
   if (me) {
@@ -1291,7 +1264,7 @@ hl2 = function () {};
 function drawRoom2() {
   if (!dest || !dest.shape || curF !== dest.floor - 1) return;
   var room = se("polygon", { points: pp(dest.shape), fill: "#ffd54a", "fill-opacity": .75, stroke: "#fff", "stroke-width": 1.6, "pointer-events": "none" });
-  if (!lighter) se("animate", { attributeName: "fill-opacity", values: ".8;.35;.8", dur: "1.6s", repeatCount: "indefinite" }, room);
+  if (quality.blink) se("animate", { attributeName: "fill-opacity", values: ".8;.35;.8", dur: "1.6s", repeatCount: "indefinite" }, room);
 }
 
 // ---------- Color or Plan map, day or night ----------
@@ -1407,7 +1380,7 @@ function unpaintPlain3D() {
 // ---------- light ----------
 function light3D() {
   setTime(night && ART ? 20 : 12);           // your "Time of day" slider
-  sun.castShadow = ART;                      // no shadows on the Plan view
+  sun.castShadow = ART && quality.shadows;   // no shadows on the Plan view or on low quality
   hemi.groundColor.set(0xc4d2a4);
   if (!ART) {                                // Plan: even white light, so the colors look like 2D
     hemi.color.set(0xffffff); hemi.groundColor.set(0xbbbbbb); sun.color.set(0xffffff);
@@ -1457,9 +1430,18 @@ function follow(p) {
 var WHOLE = [{ x: 20, y: -10 }, { x: 680, y: 500 }];
 
 // ---------- smooth on phones ----------
-var SHARPNESS_WHILE_MOVING = 1;      // weaker phones: sharpness while dragging the 3D map (higher = sharper, slower)
-var FULL_SHARPNESS = Math.min(window.devicePixelRatio, 2);
-var lighter = false;                 // true on weaker phones (effects.js in the app decides)
+// The map's quality (the app's gear button picks low, mid or high). Change the numbers here.
+//   sharp / moving : sharpness when still / while dragging the 3D map (higher = sharper, slower)
+//   shadows, softShadows, shadowSize : the 3D shadows (a bigger size is finer and slower)
+//   blink : the blinking destination room and the ripple around it
+var QUALITY = {
+  high: { sharp: 2,    moving: 2,    shadows: true,  softShadows: true,  shadowSize: 2048, blink: true },
+  mid:  { sharp: 1.5,  moving: 1.25, shadows: true,  softShadows: false, shadowSize: 1024, blink: true },
+  low:  { sharp: 1.15, moving: 0.9,  shadows: false, softShadows: false, shadowSize: 512,  blink: false }
+};
+var quality = QUALITY.high;
+function stillSharpness() { return Math.min(window.devicePixelRatio, quality.sharp); }
+function movingSharpness() { return Math.min(window.devicePixelRatio, quality.moving); }
 
 // 1) The 3D picture is drawn only when something changed (and once a second, just in case).
 var picturesLeft = 3, quietFrames = 0;
@@ -1525,11 +1507,16 @@ function drawNow() {
   redraw();
 }
 
-// 6) Weaker phones: no endless blinking, simpler shadow edges, a lighter picture while dragging.
-function setEffects(d) {
-  if (lighter === d.low) return;
-  lighter = d.low;
-  renderer.shadowMap.type = lighter ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+// 6) Low / mid / high: sharpness, shadows and blinking (the numbers are in QUALITY above).
+function setQuality(d) {
+  var next = QUALITY[d.level] || QUALITY.high;
+  if (quality === next) return;
+  quality = next;
+  sun.castShadow = ART && quality.shadows;
+  sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }     // made again in the new size
+  renderer.shadowMap.type = quality.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  sharpness(stillSharpness());
   scene.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (m) { m.needsUpdate = true; }); });
   drawnFloor = "";
   later("floor");
@@ -1544,7 +1531,7 @@ var COMMANDS = {
   floor: function (d) { floorWanted = d.floor; later("floor"); },
   trip: function (d) { trip = d; later("trip"); },
   destination: function (d) { dest = d; later("floor"); },
-  effects: setEffects,
+  quality: setQuality,
   fit: function (d) { fit(d.points, d.pad, 150); tell("turn", screenTurn()); },
   home: function () { fit(WHOLE, null, 150); },
   focus: function (p) { fit([p], null, p.span); },
@@ -1565,12 +1552,12 @@ stage.addEventListener("pointerdown", function (e) { down = { x: e.clientX, y: e
 stage.addEventListener("pointermove", function (e) {
   if (down && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) {
     down.moved = true; tell("drag");
-    if (lighter && mode3) sharpness(Math.min(FULL_SHARPNESS, SHARPNESS_WHILE_MOVING));
+    if (mode3) sharpness(movingSharpness());
   }
 }, true);
 stage.addEventListener("pointerup", function (e) {
   var d = down; down = null;
-  sharpness(FULL_SHARPNESS); redraw();
+  sharpness(stillSharpness()); redraw();
   if (!d) return;
   if (!d.moved) drawnFloor = "";               // a tap may select a building: draw it all again next time
   if (d.moved) { tell("turn", screenTurn()); return; }
@@ -1587,7 +1574,7 @@ stage.addEventListener("pointerup", function (e) {
   }
   if (spot) tell("click", { x: spot.x, y: spot.y, floor: curF + 1 });
 }, true);
-stage.addEventListener("pointercancel", function () { down = null; sharpness(FULL_SHARPNESS); }, true);
+stage.addEventListener("pointercancel", function () { down = null; sharpness(stillSharpness()); }, true);
 document.addEventListener("keyup", redraw);
 
 // ---------- start: your layout, Artwork style, 2D ----------

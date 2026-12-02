@@ -110,7 +110,6 @@ button {
 
 /* 3D / 2D button: same size as the layers button. Maroon while 3D is on, white in 2D. */
 .view-btn {
-  position: relative;
   width: var(--tile);
   height: var(--tile);
   padding: 0;
@@ -120,11 +119,7 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
   background: linear-gradient(135deg, var(--maroon), var(--maroon-deep));
-  border: 3px solid #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(60, 20, 25, 0.35);
   cursor: pointer;
   font: 700 12px var(--font-body);
 }
@@ -144,14 +139,10 @@ button {
 
 /* Layers button (like Google Maps): a small picture of the look you get when you tap, with its name */
 .look-btn {
-  position: relative;
   width: var(--tile);
   height: var(--tile);
   padding: 0;
   background: #ffffff;
-  border: 3px solid #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(60, 20, 25, 0.35);
   cursor: pointer;
 }
 
@@ -475,7 +466,6 @@ h1 {
   font: 700 16px var(--font-body);
   color: var(--ink);
   background: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--line);
   border-radius: 22px;
 }
 
@@ -539,7 +529,6 @@ select {
   font: 600 15px var(--font-body);
   color: var(--ink);
   background: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--line);
   border-radius: 23px;
 }
 
@@ -562,7 +551,6 @@ select {
   font: 600 14px var(--font-body);
   color: var(--ink);
   background: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--line);
   border-radius: 18px;
 }
 
@@ -842,11 +830,8 @@ ol li:last-child::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5f6368;
   background: #ffffff;
-  border: 0;
   border-radius: 50%;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
 }
 
 .locate-fab .icon { width: 26px; height: 26px; }
@@ -880,7 +865,6 @@ ol li:last-child::before {
   bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   -webkit-transform: translateX(-50%);
   transform: translateX(-50%);
-  color: #ffffff;
   background: linear-gradient(135deg, var(--maroon), var(--maroon-deep));
   white-space: nowrap;
 }
@@ -1094,7 +1078,6 @@ body.is-touch .ar-start { display: -webkit-inline-flex; display: inline-flex; }
   background: rgba(14, 24, 40, 0.62);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 20px;
 }
 
@@ -1229,7 +1212,6 @@ body.ar-on { overflow: hidden; }
   align-items: center;
   padding: 10px 18px 10px 12px;
   text-align: left;
-  color: var(--ink);
   background: var(--glass);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
@@ -1317,7 +1299,6 @@ body.ar-on { overflow: hidden; }
   justify-content: center;
   color: var(--ink);
   background: var(--field);
-  border: 1px solid var(--line);
   border-radius: 50%;
 }
 
@@ -1409,7 +1390,6 @@ body.panel-open .zone-card { left: calc(50% + var(--panel-width) / 2); }
   }
 
   .dock-scroll { padding: 16px 12px 14px; }
-  .hero h2 { font-size: 24px; }
   .hero h2 em { font-size: 27px; }
 
   /* The drawer covers the round location button, so hide it while the drawer is open. */
@@ -1494,7 +1474,6 @@ body.is-touch.dark .ar-start { background: linear-gradient(135deg, var(--maroon)
 @media (max-width: 600px) {
   .top-right { --tile: 54px; }
   .top-right > * + * { margin-left: 8px; }
-  .view-btn .icon { width: 23px; height: 23px; }
   .view-btn, .look-label { font-size: 11px; }
   #menuLabel { max-width: 34vw; }
 }
@@ -1502,7 +1481,6 @@ body.is-touch.dark .ar-start { background: linear-gradient(135deg, var(--maroon)
 @media (max-width: 360px) {
   .top-right { --tile: 48px; }
   .top-right > * + * { margin-left: 6px; }
-  .view-btn .icon { width: 20px; height: 20px; }
   #menuLabel { max-width: 26vw; }
 }
 
@@ -1574,7 +1552,6 @@ body.is-touch.dark .ar-start { background: linear-gradient(135deg, var(--maroon)
 
 .ar-banner-icon {
   background: linear-gradient(145deg, #4b82ff, #1d4ed8);
-  box-shadow: 0 0 16px rgba(75, 130, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .ar-close:active { background: rgba(255, 255, 255, 0.3); }
 
@@ -1634,7 +1611,7 @@ body.is-touch .ar-btn-main { background-color: #2563eb; }
 }
 
 /* =====================================================================
-   GLASS BUTTONS  (one block: delete it to go back to the plain look)
+   GLASS BUTTONS
    Real glass = a see-through gradient, a bright top edge, a soft inner shadow and a colored glow.
    Computers also blur the map behind (backdrop-filter).
    Phones skip the blur (it makes them lag) and fake it with the same gradient and edges: it looks the same, costs nothing.
@@ -1656,20 +1633,12 @@ body.is-touch .ar-btn-main { background-color: #2563eb; }
   box-shadow: var(--glass-edge-top), var(--glass-edge-low), var(--glass-glow);
 }
 
-/* The two square buttons (layers, 2D / 3D) get the same bright rim */
-.look-btn,
-.view-btn {
-  border: 2px solid rgba(255, 255, 255, 0.92);
-  box-shadow: var(--glass-edge-top), 0 8px 22px rgba(60, 20, 25, 0.32);
-}
-
 /* 2D = white glass with a shine; 3D = maroon glass */
 .view-btn[aria-pressed="false"] {
   background: var(--glass-sheen), rgba(255, 255, 255, 0.78);
 }
 .view-btn[aria-pressed="true"] {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 45%), linear-gradient(135deg, var(--maroon), var(--maroon-deep));
-  box-shadow: var(--glass-edge-top), 0 8px 22px rgba(138, 28, 43, 0.5);
 }
 
 /* The layers thumbnail: a glass strip for the word, and a gloss across the picture */
@@ -1709,11 +1678,6 @@ body.is-touch .ar-btn-main { background-color: #2563eb; }
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: var(--glass-edge-top), 0 8px 22px rgba(60, 20, 25, 0.10);
 }
-.zone-card {
-  background-image: var(--glass-sheen);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: var(--glass-edge-top), var(--glass-glow);
-}
 
 /* Go: a glass-gold candy button */
 #goButton {
@@ -1729,10 +1693,8 @@ body.is-touch .ar-btn-main { background-color: #2563eb; }
   background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 50%);
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
-.ar-close { background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0)); border: 1px solid rgba(255, 255, 255, 0.3); }
 .ar-btn { background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 8px 20px rgba(0, 0, 0, 0.3); }
 .ar-btn-main { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 8px 22px rgba(37, 99, 235, 0.55); }
-.ar-start { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 8px rgba(0, 0, 0, 0.25), 0 10px 26px rgba(85, 16, 27, 0.5); border: 1px solid rgba(255, 255, 255, 0.35); }
 
 /* Dark mode: the same glass, but smoky */
 body.dark {
@@ -1757,7 +1719,7 @@ body.dark .view-btn { border-color: rgba(255, 255, 255, 0.5); }
 /* =====================================================================
    DARK GLASS SIDE PANEL (also in light mode)
    The side panel is smoky dark glass all the time: easy on the eyes, no bright white block.
-   The map buttons stay light in light mode. To go back, delete this whole block.
+   The map buttons stay light in light mode.
    ===================================================================== */
 
 #dock {
@@ -1771,30 +1733,16 @@ body.dark .view-btn { border-color: rgba(255, 255, 255, 0.5); }
   color: var(--ink);
   color-scheme: dark;
 }
-/* Phones: no live blur, so the dark glass is nearly solid */
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  
-}
 
 /* Cards, buttons, dropdowns inside the panel: smoky glass */
-#dock .card {
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.14), 0 8px 22px rgba(0, 0, 0, 0.3);
-}
 #dock .floor-btn,
 #dock .btn-outline,
-#dock .chip { color: var(--ink); background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.16), 0 3px 10px rgba(0, 0, 0, 0.25); }
-#dock .floor-btn:hover,
-#dock .chip:hover { background-color: rgba(255, 255, 255, 0.18); }
+#dock .chip { color: var(--ink); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.16), 0 3px 10px rgba(0, 0, 0, 0.25); }
 #dock .floor-btn[aria-pressed="true"],
-#dock .floor-btn[aria-pressed="true"]:hover { color: #ffffff; background-color: transparent; }
-#dock .btn-outline:hover { color: #ffffff; background-color: var(--maroon); }
-#dock .theme-btn {
-  border-color: rgba(255, 255, 255, 0.18);
-}
+#dock .floor-btn[aria-pressed="true"]:hover { background-color: transparent; }
+#dock .btn-outline:hover { background-color: var(--maroon); }
 
 #dock select {
-  border-color: rgba(255, 255, 255, 0.18);
   color-scheme: dark;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f6ebe5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
@@ -1819,7 +1767,6 @@ body.dark .view-btn { border-color: rgba(255, 255, 255, 0.5); }
 /* =====================================================================
    DARK GLOW HIGHLIGHTS (night mode, and the always-dark side panel)
    Hover, selected and focus used to be flat gray. Now they glow in SAC gold and maroon.
-   To go back, delete this whole block.
    ===================================================================== */
 
 :root { --glow-gold: rgba(242, 183, 5, 0.55); --glow-maroon: rgba(214, 62, 84, 0.6); }
@@ -1859,7 +1806,6 @@ body.dark .btn-outline:hover {
 }
 
 /* 2D / 3D and layers buttons */
-body.dark .view-btn[aria-pressed="true"] { border-color: rgba(242, 183, 5, 0.85); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px rgba(242, 183, 5, 0.4), 0 0 22px var(--glow-maroon), 0 8px 20px rgba(0, 0, 0, 0.5); }
 body.dark .view-btn[aria-pressed="false"] { color: #ffd84d; }
 body.dark .look-btn:hover,
 body.dark .view-btn:hover { border-color: rgba(242, 183, 5, 0.9); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 0 20px var(--glow-gold), 0 8px 20px rgba(0, 0, 0, 0.5); }
@@ -1895,7 +1841,6 @@ body.dark ol li:last-child::before { box-shadow: 0 0 0 2px var(--maroon), 0 0 14
 /* =====================================================================
    COMMAND PANEL  (the look from your picture: dark glass search with a red GO, suggestions,
    a tall red floor pill, calm dark map). The buttons on the right side are not touched.
-   To go back, delete this whole block.
    ===================================================================== */
 
 /* "Where to, today?" is just a title on the glass now (no big colored card) */
@@ -1935,9 +1880,8 @@ body.dark ol li:last-child::before { box-shadow: 0 0 0 2px var(--maroon), 0 0 14
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: linear-gradient(180deg, #ff5b6e, #c0102c);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 0 18px rgba(255, 60, 90, 0.55), 0 5px 14px rgba(0, 0, 0, 0.4);
 }
-#dock #goButton:hover { background: linear-gradient(180deg, #ff7083, #d4142f); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 0 28px rgba(255, 60, 90, 0.8), 0 6px 16px rgba(0, 0, 0, 0.45); }
+#dock #goButton:hover { background: linear-gradient(180deg, #ff7083, #d4142f); }
 .go-arrow { width: 18px; height: 18px; margin-left: 6px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #goButton:hover .go-arrow { -webkit-transform: translateX(4px); transform: translateX(4px); }
 
@@ -1991,37 +1935,20 @@ body.dark ol li:last-child::before { box-shadow: 0 0 0 2px var(--maroon), 0 0 14
   background: linear-gradient(180deg, #ff5b6e 0%, #b3132b 55%, #5c0d1d 100%);
 }
 #dock #floorPicker .floor-btn {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
   margin: 3px 0;
-  padding: 0;
-  font-size: 15px;
-  background: transparent;
   background-image: none;
-  border: 1px solid transparent;
-  box-shadow: none;
   -webkit-animation: none;
   animation: none;
 }
 #dock #floorPicker .floor-btn:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.35); box-shadow: none; }
-#dock #floorPicker .floor-btn[aria-pressed="true"],
-#dock #floorPicker .floor-btn[aria-pressed="true"]:hover {
-  background: linear-gradient(160deg, #ffffff, #ffd9de);
-}
 #dock .options-card .field select { font-size: 15px; padding-left: 10px; }
 #dock .options-card .btn-outline { padding: 9px 6px; font-size: 14px; }
 
-/* The map: the route glows, the place dots are gold rings (set in map3d.js) */
-
 /* =====================================================================
    PANEL LIKE THE PICTURE: lighter smoky glass, algorithm list, pathfinding data box.
-   To go back, delete this whole block.
    ===================================================================== */
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
-
-/* Panel: smoky gray glass you can see the map through (computers). Phones: nearly solid, no blur. */
 
 /* Algorithm list: one glass box, one row per algorithm, the chosen row glows red */
 .field-title { margin-bottom: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
@@ -2077,7 +2004,7 @@ body.dark ol li:last-child::before { box-shadow: 0 0 0 2px var(--maroon), 0 0 14
 
 /* =====================================================================
    NEUTRAL DARK GLASS PANEL (exactly like the picture: dark gray glass, no pink or purple tint)
-   Red is only used for GO, the floor pill and small accents. To go back, delete this whole block.
+   Red is only used for GO, the floor pill and small accents.
    ===================================================================== */
 
 :root { --muted: #a9a6ac; }
@@ -2088,9 +2015,6 @@ body.dark ol li:last-child::before { box-shadow: 0 0 0 2px var(--maroon), 0 0 14
 }
 body.is-touch #dock,
 body.is-touch.dark #dock { background-color: rgba(30, 30, 34, 0.96); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #dock { background-color: #232327; }
-}
 
 #dock .card {
   background-color: rgba(255, 255, 255, 0.06);
@@ -2098,7 +2022,6 @@ body.is-touch.dark #dock { background-color: rgba(30, 30, 34, 0.96); }
   border-color: rgba(255, 255, 255, 0.14);
 }
 #dock .section-title { color: #9d9aa1; }
-#dock h1 { color: #ffffff; }
 #dock .place { color: #a9a6ac; }
 
 /* Title: soft gray, with a soft red italic word like the picture */
@@ -2135,12 +2058,6 @@ body.is-touch.dark #dock { background-color: rgba(30, 30, 34, 0.96); }
 .pf-data dt { color: #b8b4bb; }
 
 /* The buttons on the map: neutral dark glass too (no rose tint) */
-.glass-btn:not(.ar-start),
-.zone-card,
-.locate-fab {
-  background-color: rgba(30, 30, 34, 0.68);
-  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
-}
 body.is-touch .glass-btn:not(.ar-start),
 body.is-touch.dark .glass-btn:not(.ar-start),
 body.is-touch .zone-card,
@@ -2151,7 +2068,6 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
    PICTURE PANEL (final): exactly the look of your picture
    Neutral dark glass, red only on GO / floor pill / small accents, tall floor pill on the left,
    algorithm rows with little logos on the right. No aurora colors. Animations are untouched.
-   To go back, delete this whole block.
    ===================================================================== */
 
 /* Title: warm tan serif, italic word in soft red (like the picture) */
@@ -2167,8 +2083,6 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
 #dock .search {
   background: rgba(10, 10, 14, 0.78);
 }
-
-#dock #goButton { background-image: linear-gradient(135deg, var(--brand-hi), var(--brand)); color: #fff; }
 
 /* Floors + Start from sit side by side */
 
@@ -2199,8 +2113,6 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
 #dock #floorPicker .floor-btn[aria-pressed="true"]:hover {
   background-image: none;
   background-color: rgba(255, 255, 255, 0.24);
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 12px rgba(255, 255, 255, 0.35);
 }
 
 /* Algorithm list: name on the left, two little logos on the right */
@@ -2224,8 +2136,6 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
 #dock .algo-icons .ico-gray { stroke: #8f8c94; }
 #dock .algo-row[aria-checked="true"] .ico-gray { stroke: #d8d4d8; }
 
-/* The little algorithm dots and any leftover aurora tints are not used any more */
-
 /* The card is a simple stack now: [floors | start from], then the algorithm list */
 #dock .options-card { display: block; }
 #dock .options-card .pick-row { margin-bottom: 14px; }
@@ -2239,7 +2149,6 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
 
 /* =====================================================================
    LAYOUT, HIDDEN SCROLLBAR, LIQUID BUTTONS, AR CLEAN-UP  (latest)
-   Each part is separate, so you can delete just one to undo it.
    ===================================================================== */
 
 /* ---- Layout: floor pill on the left, everything else in one column on the right ---- */
@@ -2304,7 +2213,6 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
   position: relative; z-index: 2; background: transparent; box-shadow: none; border-color: transparent;
   overflow: hidden;
 }
-#dock #floorPicker .floor-btn[aria-pressed="true"] { color: #fff; }
 #dock .options-card .algo-row,
 #dock .algo-row[aria-checked="true"] { position: relative; z-index: 2; background: transparent; box-shadow: none; overflow: hidden; }
 
@@ -2392,7 +2300,7 @@ body.is-touch.dark .zone-card { background-color: rgba(30, 30, 34, 0.94); }
 
 /* ---- Plan and 2D/3D buttons: dark liquid glass; the 3D one turns red liquid when 3D is on ---- */
 .look-btn, .view-btn, .view-btn[aria-pressed] {
-  position: relative; border-radius: 20px; color: #fff;
+  position: relative; border-radius: 20px;
   background-color: rgba(26, 26, 30, 0.66);
   background-image: radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -2479,7 +2387,6 @@ body.is-touch .look-btn, body.is-touch .view-btn[aria-pressed] { background-colo
 
 /* ---- Message bubble: as wide as its text, and below the top cards on phones (it covered the search bar) ---- */
 .toast { width: max-content; }
-@media (max-width: 700px) {  }
 
 /* ---- AR text that always fits: the distance on one line, the place name under it; the banner can use 2 lines ---- */
 .ar-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13.5px; line-height: 1.25; }
@@ -2534,18 +2441,11 @@ body.is-touch .look-btn, body.is-touch .view-btn[aria-pressed] { background-colo
 #dock #floorPicker .liquid-blob { left: 8px; width: 52px; }
 .liquid-divider { width: 24px; margin-left: -12px; }
 
-/* Message bubble when the panel is open on a phone: sit above the panel's top edge so it never covers the search box */
-@media (max-width: 700px) {  }
-
 /* =====================================================================
    MONOCHROME SILVER & PURE WHITE
    Colors come from THEME COLORS above. Only these parts have their own rules:
    white GO button, white floor bubble with dark number, silver sunken floor pill, silver logo.
    ===================================================================== */
-
-/* Search: thin white outline with a soft white glow */
-
-#dock .search-pin { color: #ffffff; }
 
 /* GO: pure white with dark text and arrow */
 #dock #goButton, #dock #goButton:hover, #dock #goButton:active {
@@ -2570,12 +2470,7 @@ body.is-touch .look-btn, body.is-touch .view-btn[aria-pressed] { background-colo
 /* Buttons hover: a quiet white glass, not a color */
 #dock .btn-outline:hover { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); }
 
-/* Plan / 2D-3D buttons: the 3D one turns white when 3D is on */
-
-/* Logo: silver glass, the arrow stays white, the little ticks turn white */
-
 /* Silver & white: the heading and the search pin are white too (no tan, no pink) */
-#dock .hero h2 { color: #f2f4f7; }
 
 #dock .search-pin path:first-child { fill: rgba(255, 255, 255, 0.15); }
 
@@ -2614,10 +2509,6 @@ body.is-touch .zone-handle, body.is-touch #menuButton, body.is-touch .glass-btn:
 .view-btn[aria-pressed="true"], body.dark .view-btn[aria-pressed="true"], .view-btn[aria-pressed="true"] .view-label { color: #ffffff; }
 .view-btn[aria-pressed="true"] .icon { stroke: var(--gold-hi); }
 .view-btn[aria-pressed="true"] .icon .fill { fill: rgba(255, 226, 122, 0.25); }
-
-/* AR guide: maroon glass, and a glossy gold camera chip (the yellow, enhanced) */
-
-/* Logo: maroon and gold (your icon) */
 
 /* ---- The location card: swipe up to hide it, swipe down on the handle to show it ---- */
 .zone-card {
@@ -2663,7 +2554,6 @@ body.panel-open .zone-handle { left: calc(50% + var(--panel-width) / 2); }
    1) Softer lights: the white parts are now a gentle silver, so nothing glares.
    2) The panel follows the mode button:
         both modes -> the same graphite glass with soft silver text (no white panel)
-   To go back, delete this whole block.
    ===================================================================== */
 
 /* 1) Softer lights (both modes) */
@@ -2717,7 +2607,6 @@ body.is-touch #dock { background-color: rgba(28, 29, 33, 0.97); }
 /* =====================================================================
    AR GUIDE BUTTON: taller and wider, flat graphite like the panel buttons
    (no liquid, no glow). The camera chip is maroon (your color) instead of yellow.
-   To go back, delete this whole block.
    ===================================================================== */
 .ar-start, body.is-touch .ar-start, body.is-touch.dark .ar-start {
   min-height: 58px;
@@ -2837,8 +2726,53 @@ body.has-toast .zone-card,
 body.has-toast .zone-handle { visibility: hidden; }
 
 /* =====================================================================
-   LIGHTER ANIMATIONS FOR WEAKER PHONES (effects.js decides)
-   The design stays the same. Only the movement and the blur are lighter.
+   QUALITY BUTTON: the small gear beside "Where to, today?" and its menu
+   ===================================================================== */
+#dock .hero { position: relative; }
+.quality-btn {
+  position: absolute; top: 0; right: 4px; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.24);
+}
+.quality-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.quality-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
+.quality-menu {
+  position: absolute; top: 40px; right: 0; z-index: 40; width: 230px; max-width: 100%; padding: 12px; border-radius: 18px;
+  background: #26262b; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+.quality-menu[hidden] { display: none; }
+.quality-title { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #dfe2e6; }
+.quality-options { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); }
+.quality-options button {
+  flex: 1; min-height: 38px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 600; color: #f1f2f4; background: transparent;
+}
+.quality-options button[aria-checked="true"] { color: #6e1423; background: linear-gradient(180deg, #e9ebef, #c9ced5); }
+.quality-note { margin: 8px 2px 0; font-size: 12.5px; color: #a9a6ac; }
+
+/* =====================================================================
+   MID QUALITY: a little lighter than high (effects.js decides)
+   Same design: less blur, shorter movements, no water drop or ripple.
+   ===================================================================== */
+body.mid-effects .liquid-drop,
+body.mid-effects .liquid-ripple { display: none; }
+body.mid-effects #dock { transition: transform 0.3s ease-out, opacity 0.25s ease, visibility 0s linear 0.3s !important; }
+body.mid-effects.panel-open #dock { transition: transform 0.3s ease-out, opacity 0.25s ease, visibility 0s !important; }
+body.mid-effects .liquid-blob { transition: transform 0.28s ease-out !important; }
+body.mid-effects .liquid-blob.no-anim { transition: none !important; }
+body.mid-effects #topbar *,
+body.mid-effects #dock .icon { animation-duration: 0.25s !important; animation-delay: 0s !important; }
+/* Computers blur the map behind the panel and buttons: use a smaller blur (phones already have little) */
+body.mid-effects:not(.is-touch) #dock,
+body.mid-effects:not(.is-touch) .glass-btn:not(.ar-start),
+body.mid-effects:not(.is-touch) .look-btn,
+body.mid-effects:not(.is-touch) .view-btn,
+body.mid-effects:not(.is-touch) .zone-card,
+body.mid-effects .ar-start { -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; }
+
+/* =====================================================================
+   LOW QUALITY (chosen with the gear button, or picked on weak phones)
+   The design stays the same. Only the movement, blur and shadows are lighter.
    ===================================================================== */
 
 /* 1) No decoration animations (pop, spin, pulse, ripple, water drop) */
@@ -2853,6 +2787,10 @@ body.low-effects *::after {
 body.low-effects .liquid-drop,
 body.low-effects .liquid-ripple { display: none; }
 body.low-effects .ar-arrow { filter: none; }
+/* No soft shadows under the panel and buttons */
+body.low-effects #dock, body.low-effects #dock .card, body.low-effects #dock .btn-outline, body.low-effects #dock .dd-button,
+body.low-effects #dock .algo-list, body.low-effects #dock .theme-btn, body.low-effects .glass-btn, body.low-effects .look-btn,
+body.low-effects .view-btn, body.low-effects .locate-fab, body.low-effects .zone-card { box-shadow: none !important; }
 
 /* 2) Only a few short, cheap movements stay (change the times here) */
 body.low-effects #dock { transition: transform 0.2s ease-out, opacity 0.2s ease, visibility 0s linear 0.2s !important; }
@@ -2873,4 +2811,4 @@ body.low-effects .zone-card,
 body.low-effects .zone-handle,
 body.low-effects #menuButton,
 body.low-effects .glass-btn:not(.ar-start) { background-color: rgba(30, 30, 34, 0.95); }
-body.low-effects .ar-start { background-color: rgba(18, 19, 23, 0.92); }
+body.low-effects .ar-start, body.low-effects.dark .ar-start { background-color: rgba(18, 19, 23, 0.92); }

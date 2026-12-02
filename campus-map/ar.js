@@ -400,7 +400,8 @@ function arRender() {
   const distanceText = meters < AR_NOW_METERS ? "Now" : "In " + Math.round(meters) + " m";
   arEl.arAction.textContent = action;
   if (aim.kind === "stairs") arEl.arSub.textContent = "Then continue to " + target.name;
-  else arEl.arSub.textContent = arHeading === null ? distanceText : distanceText + " · " + target.name;   // (the name is already in the title when there is no compass)
+  // (the name is already in the title when there is no compass)
+  else arEl.arSub.textContent = arHeading === null ? distanceText : distanceText + " · " + target.name;
 
   // At the bottom: how far to the room you typed, and which step you are on
   const metersLeft = arMetersLeft(here, aim);

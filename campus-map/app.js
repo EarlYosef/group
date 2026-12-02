@@ -832,7 +832,7 @@ function start() {
   onMapReady(() => {
     mapReady = true;
     setMapLook(plainMap, nightMap);   // Color or Plan, light or night
-    setMapEffects(document.body.classList.contains("low-effects"));      // weaker phone: lighter map
+    setMapQuality(currentQuality());  // low, mid or high (effects.js)
     setTilt(is3D);                    // 2D or 3D, chosen before the map was ready
     setFloor(activeFloor);
     showWalkNetwork($("showNetwork").checked);
