@@ -415,8 +415,11 @@ var names={},redo=[],clip=null;
 try{names=JSON.parse(localStorage.getItem("campusNamesV1")||"{}")||{}}catch(x){names={}}
 function svN(){try{localStorage.setItem("campusNamesV1",JSON.stringify(names))}catch(x){}}
 function dn(n){return names[n]||"Unnamed building"}
-function lab3(n){if(nl3[n]){labels.remove(nl3[n]);delete nl3[n]}var v=names[n];if(!v||!bm[n])return;var b=bm[n],w=L2W(n,b.x+b.w/2,b.y+b.h/2);nl3[n]=label(v,w[0],b.H+9,w[1],Math.max(20,Math.min(56,v.length*3.4)))}
+function lab3(n){if(nl3[n]){labels.remove(nl3[n]);delete nl3[n]}var v=names[n];if(!v||!bm[n])return;var b=bm[n],w=L2W(n,b.x+b.w/2,b.y+b.h/2);nl3[n]=label(v,w[0],b.H+9,w[1],Math.max(20,Math.min(56,v.length*3.4)));nl3[n].visible=(n===tapName)}
 var nl3={};
+// 3D building names are hidden. Tap a building and only that building shows its name.
+var tapName=null;
+function showBldName(){Object.keys(nl3).forEach(function(k){nl3[k].visible=(k===tapName)})}
 function saveName(){var i=document.getElementById("bName");if(!i||!chosen)return;var v=i.value.trim().slice(0,40),n=chosen;if((names[n]||"")==v)return;snapU();if(v)names[n]=v;else delete names[n];svN();lab3(n);draw2d();fillFind();var b=info.querySelector("b");if(b)b.textContent=dn(n);emsg("Building named.")}
 info.addEventListener("click",function(e){if(e.target.id=="bNameOk")saveName();var q=e.target.dataset&&e.target.dataset.q;if(q)document.getElementById(q).click();var rr=e.target.dataset&&e.target.dataset.r;if(rr)resizeSel(rr)});
 info.addEventListener("keydown",function(e){if(e.target.id=="bName"&&e.key=="Enter")saveName()});
@@ -1051,7 +1054,7 @@ hintEl.style.display="block";
    The app sends commands (artmap.js); the answers go back with tell().
    ===================================================================== */
 var pickByApp = pick;
-pick = function () {};                       // tapping a building must not change the view
+pick = function (n) { tapName = n; showBldName(); };   // tapping a building does not move the view: it only shows that building's name
 var trip = null, dest = null, floorWanted = null, me = null, gate = null, pin = null, net = null;
 var markG = null;                            // 3D markers
 
