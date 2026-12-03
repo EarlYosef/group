@@ -2812,3 +2812,21 @@ body.low-effects .zone-handle,
 body.low-effects #menuButton,
 body.low-effects .glass-btn:not(.ar-start) { background-color: rgba(30, 30, 34, 0.95); }
 body.low-effects .ar-start, body.low-effects.dark .ar-start { background-color: rgba(18, 19, 23, 0.92); }
+
+/* ===== ALGORITHM NAMES =====
+   "Shortest route" and "Alternative route" are the big words (highlighted).
+   BFS and DFS are the small tag under them. The rows keep the same size as before. */
+#dock .algo-row[data-algo-choice="bfs"],
+#dock .algo-row[data-algo-choice="dfs"] { box-sizing: border-box; height: 40px; padding-top: 4px; padding-bottom: 4px; }
+#dock .algo-row[data-algo-choice="bfs"] .algo-name,
+#dock .algo-row[data-algo-choice="dfs"] .algo-name { white-space: normal; line-height: 1.1; font-size: 13.5px; font-weight: 700; }
+#dock .algo-row[data-algo-choice="bfs"] em,
+#dock .algo-row[data-algo-choice="dfs"] em {
+  display: block;               /* also on phones, where the old rule hides small tags */
+  margin: 1px 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: #a9a6ac;
+}

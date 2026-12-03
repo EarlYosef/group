@@ -12,9 +12,12 @@
    THE COLOR RULES
      orange circles = outside. Two are joined only if the straight line
                       between them does NOT go through a building.
-     other colors   = inside (hallways: blue, green, pink...). Joined only to other inside circles,
-                      except at the DOORS you list below.
-     yellow circle  = Main Gate          red circle = Campus Exit
+     other colors   = inside (hallways: blue, green, pink...). Joined only to inside circles of the
+                      SAME color (one color per building), except at the DOORS you list below.
+     Main Gate      = the circle typed "Entrance" with no building (the yellow one in older layouts)
+     Campus Exit    = the circle named "Main Exit" (or typed "Exit" with no building)
+     Door circles   = typed Entrance / Exit / Both WITH a building: the door of that building. It is
+                      joined to the closest inside circle of the building.
 
    1. Settings (change these)   4. Join the circles
    2. Helpers (shapes)          5. Rooms and stairs
@@ -25,11 +28,12 @@
 /* ===== 1. SETTINGS (change these) ===== */
 
 const OUTSIDE_COLORS = ["#e8590c", "#ff6700"];   // orange = outside. Any other color is inside (blue, green, pink...)
-const RED = "#ff0000";        // Campus Exit
-const YELLOW = "#ffff00";     // Main Gate
+const YELLOW = "#ffff00";     // Main Gate in older layouts (the new one is typed "Entrance")
+const DOOR_TYPES = ["entrance", "exit", "both"];
 
 const MAX_OUTSIDE_LINK = 120; // longest line between two orange circles (map units, 1 unit is about 0.4 m)
 const MAX_INSIDE_LINK = 45;   // longest line between two inside circles
+const DOOR_REACH = 14;        // a door circle may sit this far inside its building
 
 // Where you go from outside to inside: [inside circle number, outside circle number].
 // Tick "Show walking points" in Testing tools to see every circle's number.
@@ -38,9 +42,11 @@ const DOORS = [
   [131, 55],    // High School Building
   [122, 79],    // OC-MIT Hall, front
   [130, 82],    // OC-MIT Hall, back
-  [149, 159],   // Dome Building, west end
+  [149, 168],   // Dome Building, west end
   [157, 90],    // Dome Building, east end
-  [135, 64]     // the building at the bottom (pink/blue circles 135 to 137)
+  [135, 64],    // the building at the bottom (pink/blue circles 135 to 137)
+  [180, 16],    // Love Building, north door (red circles 179 to 182)
+  [183, 14]     // red circle 183, south of the Love Building
   // The Gislander Building: BFS uses the front [119, 50]. DFS uses the east door (DFS_SIDE_DOOR below).
 ];
 
@@ -141,12 +147,15 @@ function hitsBuilding(x, y, building) {
 }
 
 // Does the straight line from a to b go through any building (except the one named in "skip")?
-function lineIsBlocked(a, b, skip) {
+// skip = a building to ignore. With "free", it is ignored only for the first "free" units from a
+// (a door sits at the edge of its building, so the line may start inside it).
+function lineIsBlocked(a, b, skip, free = 0) {
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   for (let s = 0; s <= length; s++) {
     const t = length === 0 ? 0 : s / length;
     const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-    if (OBSTACLES.some((o) => o.id !== skip && hitsBuilding(x, y, o))) return true;
+    const ignored = (o) => o.id === skip && (free === 0 || s <= free);
+    if (OBSTACLES.some((o) => !ignored(o) && hitsBuilding(x, y, o))) return true;
   }
   return false;
 }
@@ -210,13 +219,19 @@ Object.keys(layoutBoxes).forEach((key) => {
   });
 });
 
+// What each circle is for (your names and types from the layout editor decide)
+const isGate = (c) => c.c.toLowerCase() === YELLOW || (c.t === "entrance" && !c.bd);
+const isExit = (c) => c.name === "Main Exit" || (c.t === "exit" && !c.bd);
+const isDoor = (c) => DOOR_TYPES.includes(c.t) && !!c.bd && !isGate(c) && !isExit(c);
+
 // One point for every circle
 const CIRCLES = MY_LAYOUT.cr.concat(EXTRA_CIRCLES).map((c) => {
-  const color = c.c.toLowerCase();
-  const id = color === YELLOW ? "GATE" : color === RED ? "EXIT" : "C" + c.id;
+  const id = isGate(c) ? "GATE" : isExit(c) ? "EXIT" : "C" + c.id;
   const name = id === "GATE" ? "Main Gate" : id === "EXIT" ? "Campus Exit" : "Walkway";
   NODES[id] = { name: name, x: c.x, y: c.y, floor: 1, hidden: name === "Walkway", circle: c.id };
-  return { id: id, number: c.id, inside: !(color === YELLOW || color === RED || OUTSIDE_COLORS.includes(color)), x: c.x, y: c.y };
+  const outside = id !== "C" + c.id || isDoor(c) || OUTSIDE_COLORS.includes(c.c.toLowerCase());
+  return { id: id, number: c.id, inside: !outside, color: c.c.toLowerCase(), stairs: c.t === "stairs",
+           doorOf: isDoor(c) ? c.bd : null, x: c.x, y: c.y };
 });
 
 const circleByNumber = (number) => CIRCLES.find((c) => c.number === number);
@@ -236,7 +251,11 @@ function link(a, b) {
 // and no third circle sits between them (so routes follow your circles one by one).
 function canSee(a, b) {
   if (a.inside !== b.inside) return false;
+  // Every building has its own hallway color, so two hallways never join by accident (stairs join any)
+  if (a.inside && a.color !== b.color && !a.stairs && !b.stairs) return false;
   if (gap(a, b) > (a.inside ? MAX_INSIDE_LINK : MAX_OUTSIDE_LINK)) return false;
+  const door = a.doorOf ? a : b.doorOf ? b : null;
+  if (door) return !lineIsBlocked(door, door === a ? b : a, door.doorOf, DOOR_REACH);
   return a.inside || !lineIsBlocked(a, b);
 }
 
@@ -253,6 +272,16 @@ DOORS.concat(EXTRA_LINKS).forEach(([from, to]) => {
   const a = circleByNumber(from), b = circleByNumber(to);
   if (a && b) link(a.id, b.id);
   else console.warn("No circle with this number:", from, to);
+});
+
+// A door circle joins the inside circle of its building that is closest to it
+CIRCLES.filter((c) => c.doorOf).forEach((door) => {
+  const own = BUILDINGS.find((b) => b.id === door.doorOf);
+  const insides = CIRCLES.filter((c) => c.inside);
+  const ofBuilding = insides.filter((c) => own && pointInShape(c.x, c.y, own.footprint));
+  const candidates = ofBuilding.length ? ofBuilding : insides;
+  const closest = candidates.reduce((best, c) => (!best || gap(door, c) < gap(door, best) ? c : best), null);
+  if (closest && gap(door, closest) <= 60) link(door.id, closest.id);
 });
 
 BLOCKED_LINKS.forEach(([from, to]) => {
