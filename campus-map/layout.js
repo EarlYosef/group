@@ -12,7 +12,7 @@
    THE COLOR RULES
      orange circles = outside. Two are joined only if the straight line
                       between them does NOT go through a building.
-     blue circles   = inside (hallways). Joined only to other blue circles,
+     other colors   = inside (hallways: blue, green, pink...). Joined only to other inside circles,
                       except at the DOORS you list below.
      yellow circle  = Main Gate          red circle = Campus Exit
 
@@ -24,44 +24,47 @@
 
 /* ===== 1. SETTINGS (change these) ===== */
 
-const BLUE = "#0000ff";       // inside circles
+const OUTSIDE_COLORS = ["#e8590c", "#ff6700"];   // orange = outside. Any other color is inside (blue, green, pink...)
 const RED = "#ff0000";        // Campus Exit
 const YELLOW = "#ffff00";     // Main Gate
 
 const MAX_OUTSIDE_LINK = 120; // longest line between two orange circles (map units, 1 unit is about 0.4 m)
-const MAX_INSIDE_LINK = 45;   // longest line between two blue circles
+const MAX_INSIDE_LINK = 45;   // longest line between two inside circles
 
-// Where you go from outside to inside: [blue circle number, orange circle number].
+// Where you go from outside to inside: [inside circle number, outside circle number].
 // Tick "Show walking points" in Testing tools to see every circle's number.
 const DOORS = [
-  [102, 50],    // Vaughan Building, front
-  [117, 54],    // High School Building
-  [121, 79],    // OC-MIT Hall, front
-  [129, 82]     // OC-MIT Hall, back
-  // The Gislander Building: BFS uses the front [102, 50]. DFS uses the east door (DFS_SIDE_DOOR below).
+  [119, 50],    // Vaughan Building, front
+  [131, 55],    // High School Building
+  [122, 79],    // OC-MIT Hall, front
+  [130, 82],    // OC-MIT Hall, back
+  [149, 159],   // Dome Building, west end
+  [157, 90],    // Dome Building, east end
+  [135, 64]     // the building at the bottom (pink/blue circles 135 to 137)
+  // The Gislander Building: BFS uses the front [119, 50]. DFS uses the east door (DFS_SIDE_DOOR below).
 ];
 
 // A room that must be entered from one certain circle (normally the closest circle is used).
 const ROOM_CIRCLES = {
-  "D115": 137                   // from the hallway
+  "D115": 110                   // from the hallway
 };
 
 // DFS only: for these rooms it walks around the east side and goes in through the side door
 // (the gap between CL5 and D115), then along the hallway. BFS does not use this door.
 const DFS_SIDE_DOOR = {
-  outside: 134,                 // the circle outside the door
-  inside: 136,                  // the circle just inside
-  front: 102,                   // the front entrance: if you are already past it, you are inside
+  outside: 164,                 // the circle outside the door
+  inside: 111,                  // the circle just inside
+  front: 119,                   // the front entrance: if you are already past it, you are inside
   besideDoor: ["D115"],         // rooms right next to the door: step in and you are there
   rooms: ["ENGINEERING_DEPT", "D118", "D117", "D116", "D115", "CL5", "D112", "D111", "D110", "D109",
           "D108", "D107", "D106", "D105", "D104", "D103", "D102", "CLINIC",
           "BLD_COLLEGE_LIBRARY", "BLD_ENGINEERING_DEPT_2"]
 };
 
-// A straight hallway along a building. door = the blue circle it starts from, y = how far down the map it runs.
+// A straight hallway along a building. door = the inside circle it starts from, y = how far down the map it runs.
 // Upper floors use stairs placed at that door.  (I assumed the stairs are there: move them if not.)
 const HALLWAYS = {
-  "High School Building": { door: 118, y: 415 }
+  "High School Building": { door: 131, y: 415 }
 };
 
 // Circles I ADDED where your circles could only be joined through a building.
@@ -73,9 +76,11 @@ const EXTRA_CIRCLES = [
 ];
 
 // Extra fixes by circle number, if a path is missing or wrong: [12, 15]
-const EXTRA_LINKS = [];
+const EXTRA_LINKS = [
+  [13, 91]                      // the path east of the Dome Building (circle 13 was cut off)
+];
 const BLOCKED_LINKS = [
-  [136, 110]                    // goes across room CL5: walk through circle 137 instead
+  [111, 112]                    // goes across room CL5: walk through circle 110 instead
 ];
 
 // Other things nobody can walk through: [x, y, width, depth]
@@ -164,13 +169,21 @@ function toMapUnits([east, north]) {
 
 const BUILDINGS = MY_NAVIGATOR.buildings.map((b) => ({
   id: b.id,
-  name: b.name || b.id,
+  name: MY_LAYOUT.n[b.id] || b.name || b.id,   // the name you typed in the layout wins
   floors: b.floors,
   footprint: b.footprint.slice(0, -1).map(toMapUnits),
   holes: YARDS[b.id] || [],
   rooms: b.rooms.map((room, index) => ({ name: room.name.trim(), floor: room.floor, index: index,
                                           shape: room.polygon.slice(0, -1).map(toMapUnits) }))
 }));
+
+// A building that is only in your layout (not in the navigator yet): use its box from the layout.
+// Turn a spot of the layout box around the box middle (a = the angle you gave the building).
+function turnAround(box, x, y) {
+  const a = ((box.a || 0) * Math.PI) / 180, cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  const dx = x - cx, dy = y - cy;
+  return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
+}
 
 // Size of a building (tiny roof decorations are ignored)
 function shapeArea(shape) {
@@ -183,13 +196,27 @@ const OBSTACLES = BUILDINGS.filter((b) => shapeArea(b.footprint) >= 150).concat(
   OTHER_OBSTACLES.map(([x, y, w, d], i) => ({ id: "obstacle" + i, holes: [], footprint: [[x, y], [x + w, y], [x + w, y + d], [x, y + d]] }))
 );
 
+// Layout buildings that the navigator does not have yet get their own entry (searchable, but not walls: your routes stay as they are)
+const layoutBoxes = {};
+MY_LAYOUT.c.forEach((box) => { layoutBoxes[box.k] = box; });
+Object.keys(layoutBoxes).forEach((key) => {
+  const box = layoutBoxes[key];
+  const name = MY_LAYOUT.n[key];
+  if (!name || BUILDINGS.some((b) => b.id === key || (NAME_FIXES[b.name] || b.name) === (NAME_FIXES[name] || name))) return;
+  BUILDINGS.push({
+    id: key, name: MY_LAYOUT.n[key] || key, floors: box.fl, holes: [], rooms: [],
+    footprint: [[box.x, box.y], [box.x + box.w, box.y], [box.x + box.w, box.y + box.h], [box.x, box.y + box.h]]
+      .map(([x, y]) => turnAround(box, x, y))
+  });
+});
+
 // One point for every circle
 const CIRCLES = MY_LAYOUT.cr.concat(EXTRA_CIRCLES).map((c) => {
   const color = c.c.toLowerCase();
   const id = color === YELLOW ? "GATE" : color === RED ? "EXIT" : "C" + c.id;
   const name = id === "GATE" ? "Main Gate" : id === "EXIT" ? "Campus Exit" : "Walkway";
   NODES[id] = { name: name, x: c.x, y: c.y, floor: 1, hidden: name === "Walkway", circle: c.id };
-  return { id: id, number: c.id, inside: color === BLUE, x: c.x, y: c.y };
+  return { id: id, number: c.id, inside: !(color === YELLOW || color === RED || OUTSIDE_COLORS.includes(color)), x: c.x, y: c.y };
 });
 
 const circleByNumber = (number) => CIRCLES.find((c) => c.number === number);
@@ -287,7 +314,7 @@ function uniqueName(name, building, floor) {
 // The circle closest to a spot, with no OTHER building in the way
 function nearestCircle(spot, buildingId) {
   const own = BUILDINGS.find((b) => b.id === buildingId);
-  const inside = CIRCLES.filter((c) => c.inside && pointInShape(c.x, c.y, own.footprint));
+  const inside = own ? CIRCLES.filter((c) => c.inside && pointInShape(c.x, c.y, own.footprint)) : [];
   let choices = inside.length ? inside : CIRCLES.filter((c) => !lineIsBlocked(c, spot, buildingId));
   if (!choices.length) choices = CIRCLES;
   return choices.reduce((best, c) => (gap(c, spot) < gap(best, spot) ? c : best));
@@ -323,6 +350,7 @@ function buildHallway(building, hall) {
 }
 
 const ROOM_AREAS = {};
+const haveRoom = new Set();      // "building|floor|name" of rooms that are already searchable
 
 BUILDINGS.forEach((building) => {
   const hall = HALLWAYS[building.id];
@@ -335,6 +363,7 @@ BUILDINGS.forEach((building) => {
     const door = room.hallPoint || (fixed || nearestCircle({ x, y }, building.id)).id;
 
     // "D118/D117" is one room with two numbers: both can be searched
+    haveRoom.add(`${building.id}|${room.floor}|${room.name.toLowerCase()}`);
     const shared = /^D\d+\/D\d+$/i.test(room.name) ? room.name.split("/") : [room.name];
     shared.forEach((name) => {
       const id = makeId(name);
@@ -342,6 +371,35 @@ BUILDINGS.forEach((building) => {
                     building: building.id, roomIndex: room.index };
       link(door, id);
       ROOM_AREAS[id] = room.shape;
+    });
+  });
+});
+
+
+// Rooms you wrote in the layout (not in the navigator yet): every named room can be searched too.
+// Which building holds a layout spot? The building with that name, or the one whose outline covers the spot.
+function buildingAt(key, x, y) {
+  return BUILDINGS.find((b) => b.id === key)
+      || BUILDINGS.find((b) => pointInShape(x, y, b.footprint));
+}
+
+Object.keys(MY_LAYOUT.s).forEach((key) => {
+  MY_LAYOUT.s[key].rooms.filter((room) => room.name.trim()).forEach((room) => {
+    const middle = [room.x + room.w / 2, room.y + room.h / 2];
+    const [x, y] = layoutBoxes[key] ? turnAround(layoutBoxes[key], middle[0], middle[1]) : middle;   // turned if the building is turned
+    const building = buildingAt(key, x, y);
+    if (!building) return;
+    const floor = room.f + 1;
+    const name = room.name.trim();
+    if (haveRoom.has(`${building.id}|${floor}|${name.toLowerCase()}`)) return;       // the navigator has it already
+    haveRoom.add(`${building.id}|${floor}|${name.toLowerCase()}`);
+
+    const door = nearestCircle({ x, y }, building.id).id;
+    const shared = /^D\d+\/D\d+$/i.test(name) ? name.split("/") : [name];             // "D118/D117": both can be searched
+    shared.forEach((one) => {
+      const id = makeId(one);
+      NODES[id] = { name: uniqueName(one, building, floor), x: x, y: y, floor: floor, building: building.id };
+      link(door, id);
     });
   });
 });
