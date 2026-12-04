@@ -1,12 +1,13 @@
 {
-  "version": "2.0.0",
+"version": "2.0.0",
   "tasks": [
     {
-      "label": "Get the newest files from GitHub",
+      "label": "Keep my files up to date with GitHub",
       "type": "shell",
-      "command": "git pull --ff-only",
+      "command": "while true; do git pull --ff-only --autostash -q 2>/dev/null; sleep 30; done",
+      "isBackground": true,
       "runOptions": { "runOn": "folderOpen" },
-      "presentation": { "reveal": "silent", "panel": "shared", "close": true },
+      "presentation": { "reveal": "never", "panel": "dedicated" },
       "problemMatcher": []
     }
   ]
