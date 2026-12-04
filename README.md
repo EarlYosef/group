@@ -1,4 +1,4 @@
-# SAC Campus Navigator 3D
+# Anthonian Navigation
 
 Campus map for St. Anthony's College, San Jose, Antique. Type a room (for example `D112`) and get
 step-by-step directions on a 3D map. On a phone, the AR guide shows the way through the camera.

@@ -7,7 +7,7 @@
 #    (GitHub > Actions > Build Android app). Run it again after you change your map.
 #
 #  Where to change things:
-#    App name ............ android:label="SAC Map"       (step 3)
+#    App name ............ android:label="Anthonian Navigation"       (step 3)
 #    App colors .......... <color name="maroon">         (step 3)
 #    Website for sharing . SHARE_SITE                    (just below)
 # =====================================================================
@@ -98,7 +98,7 @@ jobs:
               <uses-feature android:name="android.hardware.camera" android:required="false" />
               <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
-              <application android:label="SAC Map" android:icon="@drawable/icon" android:theme="@style/AppTheme">
+              <application android:label="Anthonian Navigation" android:icon="@drawable/icon" android:theme="@style/AppTheme">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -298,5 +298,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "app-$GITHUB_RUN_NUMBER" SAC-Map.apk --latest \
-            --title "SAC Map app (build $GITHUB_RUN_NUMBER)" \
+            --title "Anthonian Navigation app (build $GITHUB_RUN_NUMBER)" \
             --notes "Download SAC-Map.apk on an Android phone and open it to install."

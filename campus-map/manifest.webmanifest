@@ -1,6 +1,6 @@
 {
-  "name": "SAC Campus Navigator",
-  "short_name": "SAC Map",
+  "name": "Anthonian Navigation",
+  "short_name": "Anthonian",
   "description": "Find any room at St. Anthony's College with directions and an AR guide.",
   "id": "./",
   "start_url": "./",
