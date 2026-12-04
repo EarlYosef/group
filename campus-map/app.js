@@ -487,6 +487,91 @@ function clearRoute() {
   setMenuLabel("Find a room");
 }
 
+// A turn smaller than this (degrees) still counts as "straight on".
+const STRAIGHT_ANGLE = 35;
+const SHARP_ANGLE = 110;
+const LANDMARK_RANGE = 70;   // a building this close (map units) to the walk counts as a landmark
+
+// The spot on the edge of a building footprint that is closest to point (x, y): { meters, x, y }.
+function closestEdgeSpot(x, y, shape) {
+  let best = { meters: Infinity, x: 0, y: 0 };
+  shape.forEach(([ax, ay], i) => {
+    const [bx, by] = shape[(i + 1) % shape.length];
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
+    const px = ax + t * dx, py = ay + t * dy, meters = Math.hypot(x - px, y - py);
+    if (meters < best.meters) best = { meters: meters, x: px, y: py };
+  });
+  return best;
+}
+
+// The building closest to a walk (a list of [x, y] points), and on which side it is.
+// Gives text like "Chapel on your left", or "" when no building is near.
+function landmarkText(points, heading) {
+  let best = null;
+  BUILDINGS.forEach((b) => {
+    if (!b.name || /^My building/i.test(b.name) || b.footprint.length < 3) return;   // unnamed buildings are no landmark
+    points.forEach(([x, y]) => {
+      const spot = closestEdgeSpot(x, y, b.footprint);
+      if (spot.meters <= LANDMARK_RANGE && (!best || spot.meters < best.meters)) best = { building: b, meters: spot.meters, spot: spot, from: [x, y] };
+    });
+  });
+  if (!best) return "";
+
+  const a = (heading * Math.PI) / 180;
+  const cross = Math.cos(a) * (best.spot.y - best.from[1]) - Math.sin(a) * (best.spot.x - best.from[0]);   // positive = on your right (map y goes down)
+  return `${best.building.name} on your ${cross > 0 ? "right" : "left"}`;
+}
+
+// Turns a path (many small points) into a few clear directions:
+// "Walk straight, 40 m", "Turn left, 25 m", "Go up to floor 2", "Arrive at D118".
+function directionSteps(path) {
+  const steps = [];
+  let heading = null;      // direction of the leg we are walking now (degrees)
+  let meters = 0;          // length of that leg so far
+  let turn = "";           // how this leg began: "Walk straight", "Turn left", ...
+  let points = [];         // the spots of this leg, to find the buildings beside it
+
+  function endLeg() {
+    if (heading !== null) {
+      const landmark = landmarkText(points, heading);
+      steps.push(`${turn}, ${Math.max(1, Math.round(meters))} m` + (landmark ? ` · ${landmark}` : ""));
+    }
+    heading = null;
+    meters = 0;
+    points = [];
+  }
+
+  for (let i = 1; i < path.length; i++) {
+    const from = NODES[path[i - 1]], to = NODES[path[i]];
+
+    if (from.floor !== to.floor) {                    // stairs
+      endLeg();
+      steps.push(`Take the stairs to floor ${to.floor}`);
+      continue;
+    }
+
+    const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+    let change = heading === null ? 0 : angle - heading;
+    change = ((change + 540) % 360) - 180;            // -180 .. 180; positive = turn right (map y goes down)
+
+    if (heading === null || Math.abs(change) > STRAIGHT_ANGLE) {
+      endLeg();
+      const side = change > 0 ? "right" : "left";
+      turn = Math.abs(change) <= STRAIGHT_ANGLE ? "Walk straight"      // the very first leg, or after stairs
+           : Math.abs(change) > SHARP_ANGLE ? `Turn sharp ${side}` : `Turn ${side}`;
+      heading = angle;
+      points = [[from.x, from.y]];
+    }
+    points.push([to.x, to.y]);
+    meters += distanceMeters(from.lat, from.lng, to.lat, to.lng);
+  }
+
+  endLeg();
+  steps.push(`Arrive at ${NODES[path[path.length - 1]].name}`);
+  return steps;
+}
+
 // Shows one route as a list of steps in the panel. key = "bfs" or "dfs".
 function renderSteps(path, key, stats) {
   const algo = ALGORITHMS[key];
@@ -499,16 +584,14 @@ function renderSteps(path, key, stats) {
     el.dataset.algo = key;
   });
 
-  heading.textContent = `${algo.label}: ${path.length - 1} steps`;
+  const steps = directionSteps(path);
+  heading.textContent = `${algo.label}: ${steps.length} steps`;
   resultsBox.appendChild(heading);
   if (stats) resultsBox.appendChild(buildStatsBox(path, stats));
 
-  path.forEach((id, i) => {
+  steps.forEach((text) => {
     const item = document.createElement("li");
-    item.textContent = NODES[id].name;
-    if (i > 0 && NODES[id].floor !== NODES[path[i - 1]].floor) {
-      item.textContent += ` (go to floor ${NODES[id].floor})`;
-    }
+    item.textContent = text;
     list.appendChild(item);
   });
 
