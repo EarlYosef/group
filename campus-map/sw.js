@@ -11,7 +11,7 @@
    If you ADD a new file to the project, add its name to NEEDED_FILES.
    ===================================================================== */
 
-const CACHE_NAME = "sac-map-v81";
+const CACHE_NAME = "sac-map-v83";
 
 // The app cannot work without these. If one is missing on the server, nothing is saved.
 const NEEDED_FILES = [
